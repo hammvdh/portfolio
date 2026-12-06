@@ -1,0 +1,96 @@
+---
+// Plays a project's real screen recordings one after another, with a caption per clip and the
+// shared TourHud overlay. Only the active clip loads; everything pauses off screen. Under reduced
+// motion it shows the first clip's poster frame and doesn't play.
+import type { Reel } from '../../data/projectReels';
+import TourHud from './TourHud.astro';
+
+interface Props {
+  reel: Reel;
+}
+const { reel } = Astro.props;
+---
+
+<div class="reel" data-reel data-clips={JSON.stringify(reel.clips.map((c) => ({ caption: c.caption, seconds: c.seconds })))} role="img" aria-label={reel.alt}>
+  {reel.clips.map((c, i) => (
+    <video
+      class:list={['clip', { on: i === 0 }]}
+      muted
+      playsinline
+      preload={i === 0 ? 'metadata' : 'none'}
+      poster={`${c.base}.jpg`}
+      aria-hidden="true"
+      data-clip={i}
+    >
+      <source src={`${c.base}-hevc.mp4`} type='video/mp4; codecs="hvc1"' />
+      <source src={`${c.base}.mp4`} type="video/mp4" />
+    </video>
+  ))}
+  <TourHud steps={reel.clips.length} caption={reel.clips[0].caption} />
+</div>
+
+<style>
+  .reel {
+    --stage: #eceefb;
+    position: absolute; inset: 0; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--stage) 70%, #fff), var(--stage));
+  }
+  :global([data-theme='dark']) .reel { --stage: #171a2b; background: radial-gradient(120% 90% at 50% 0%, #20243a, var(--stage)); }
+
+  /* The recordings are the app window itself (~3:2); show all of it, above the caption strip. */
+  .clip {
+    position: absolute; left: 6%; right: 6%; top: 7%; bottom: 17%; width: 88%; height: 76%;
+    object-fit: contain; opacity: 0; transition: opacity 0.5s ease;
+    filter: drop-shadow(0 10px 22px rgb(20 24 60 / 0.22));
+  }
+  .clip.on { opacity: 1; }
+</style>
+
+<script>
+  import { whenVisible } from '../../scripts/whenVisible';
+  import { tourHud } from '../../scripts/tourHud';
+
+  document.querySelectorAll<HTMLElement>('[data-reel]').forEach((root) => {
+    const clips: { caption: string; seconds: number }[] = JSON.parse(root.dataset.clips!);
+    const videos = [...root.querySelectorAll<HTMLVideoElement>('video')];
+    const hud = tourHud(root);
+    let index = 0;
+    let running = false;
+    let fallback: number | undefined;
+
+    const show = (i: number) => {
+      index = i;
+      const video = videos[i];
+      videos.forEach((v, k) => {
+        v.classList.toggle('on', k === i);
+        if (k !== i) v.pause();
+      });
+      // Load only the clip about to play, and warm up the next one.
+      video.preload = 'auto';
+      videos[(i + 1) % videos.length].preload = 'metadata';
+      video.currentTime = 0;
+      hud.show(i, clips[i].caption, clips[i].seconds * 1000);
+      video.play().catch(() => {});
+      // If a clip fails to load or never fires `ended`, move on anyway.
+      clearTimeout(fallback);
+      fallback = window.setTimeout(() => next(i), clips[i].seconds * 1000 + 1500);
+    };
+    const next = (from: number) => { if (running && from === index) show((index + 1) % videos.length); };
+
+    videos.forEach((v, i) => v.addEventListener('ended', () => next(i)));
+
+    whenVisible(root, {
+      start: () => {
+        if (running) return;
+        running = true;
+        show(index);
+      },
+      stop: () => {
+        running = false;
+        clearTimeout(fallback);
+        videos[index].pause();
+        hud.pause();
+      },
+    });
+  });
+</script>

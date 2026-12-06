@@ -1,10 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import ScreenTour from './ScreenTour.astro';
+import ClipReel from './ClipReel.astro';
 import OncoPipeline from './OncoPipeline.astro';
 import { projectTours } from '../../data/projectTours';
+import { projectReels } from '../../data/projectReels';
 
-// Media per project: a drawn figure, else a screenshot tour, else the plain screenshot.
+// Media per project: real recordings, else a drawn figure, else a screenshot tour, else the
+// plain screenshot.
 const illustrations: Record<string, any> = { onco: OncoPipeline };
 const MAX_STACK = 5;
 
@@ -14,6 +17,7 @@ const projects = (await getCollection('projects', ({ data }) => data.featured))
     slug: p.id,
     ...p.data,
     href: p.data.caseStudy ? `/work/${p.id}/` : p.data.links.live,
+    reel: projectReels[p.id],
     Illustration: illustrations[p.id],
     tour: projectTours[p.id],
   }));
@@ -27,7 +31,7 @@ const projects = (await getCollection('projects', ({ data }) => data.featured))
     {projects.map((p, i) => (
       <li class="row">
         <div class="media">
-          {p.Illustration ? <p.Illustration /> : p.tour ? <ScreenTour tour={p.tour} /> : p.image && <img src={p.image} alt="" loading="lazy" />}
+          {p.reel ? <ClipReel reel={p.reel} /> : p.Illustration ? <p.Illustration /> : p.tour ? <ScreenTour tour={p.tour} /> : p.image && <img src={p.image} alt="" loading="lazy" />}
         </div>
 
         <div class="info">
