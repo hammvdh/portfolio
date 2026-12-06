@@ -30,7 +30,7 @@ const projects = defineCollection({
     images: z.array(z.string()).default([]),
     year: z.number(),
     yearRange: z.string().optional(),
-    category: z.enum(['healthcare', 'saas', 'islamic', 'research', 'design']),
+    category: z.enum(['healthcare', 'saas', 'islamic', 'research', 'design', 'apps']),
     role: z.string(),
     stack: z.array(z.string()).default([]),
     featured: z.boolean().default(false),
