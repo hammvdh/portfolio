@@ -1,0 +1,83 @@
+---
+// The degree, then its years from left to right.
+import Dates from './Dates.astro';
+import { placementYear } from '../data/career';
+
+const years: { dates: string; title: string; text: string; href?: string }[] = [
+  {
+    dates: '2020 to 2021',
+    title: 'ONCO, student project',
+    text: 'Cancer detection from images, a team of six. I worked on the app and the lung cancer model.',
+    href: '/work/onco',
+  },
+  placementYear,
+  {
+    dates: '2022 to 2023',
+    title: 'Vital, final year project',
+    text: 'Remote monitoring of patients’ vital signs, built with Flutter and Python.',
+    href: '/work/vital',
+  },
+];
+---
+
+<div class="degree">
+  <div>
+    <h3>BSc (Hons) Computer Science</h3>
+    <p>First Class Honours</p>
+    <p class="place">University of Westminster, studied at IIT Colombo</p>
+  </div>
+  <Dates text="2019 to 2023" />
+</div>
+
+<ol>
+  {years.map(({ dates, title, text, href }) => (
+    <li>
+      <p class="years">{dates}</p>
+      <h4>{title}</h4>
+      <p class="text">{text}</p>
+      {href && (
+        <a href={href}>About the project<span class="sr-only">, {title}</span> <span class="arrow" aria-hidden="true">→</span></a>
+      )}
+    </li>
+  ))}
+</ol>
+
+<style>
+  .degree { display: flex; justify-content: space-between; gap: 24px; }
+  .degree > :global(.dates) { line-height: 30px; }
+  h3 { font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.015em; }
+  h3 + p { margin-top: 4px; }
+  .place { font-size: 15px; line-height: 22px; color: var(--fg-muted); }
+
+  ol { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 36px; }
+  /* The years, as one line with a dot where each begins */
+  ol::before { content: ''; position: absolute; inset: 0 0 auto; height: 1px; background: var(--border-hover); }
+  li { position: relative; padding-top: 20px; }
+  li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -4px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 1.5px solid #8e9097;
+    background: var(--bg);
+  }
+  .years { font-size: 13px; line-height: 20px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+  h4 { margin-top: 4px; font-size: 15px; line-height: 22px; font-weight: 600; }
+  .text { margin-top: 4px; font-size: 14px; line-height: 22px; color: var(--fg-muted); }
+  a { display: inline-block; margin-top: 8px; padding-block: 4px; font-size: 14px; line-height: 20px; font-weight: 500; }
+
+  @media (max-width: 700px) {
+    .degree { flex-direction: column; gap: 0; }
+    .degree > :global(.dates) { line-height: 22px; }
+    h3 { font-size: 20px; line-height: 26px; }
+    ol { display: block; margin-top: 28px; }
+    ol::before { inset: 6px auto 0 4px; width: 1px; height: auto; }
+    li { padding: 0 0 24px 24px; }
+    li:last-child { padding-bottom: 0; }
+    li::before { top: 5.5px; }
+    a { margin-top: 0; padding-block: 12px; }
+  }
+</style>

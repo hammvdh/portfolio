@@ -1,304 +1,250 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { experience } from '../data/experience.ts';
-import { education } from '../data/education.ts';
-import { techStack } from '../data/techStack.ts';
-import { getCollection } from 'astro:content';
+import Dates from '../components/Dates.astro';
+import Part from '../components/Part.astro';
+import { htWorks, placementYear, products } from '../data/career';
+import { EMAIL, GITHUB, LINKEDIN } from '../data/contact';
+import { host } from '../lib/host';
 
-const projects = (await getCollection('projects', ({ data }) => data.caseStudy))
-  .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+const [requester, burrow, prayr] = products;
 
-const summary =
-  'Full-stack software engineer and founder building scalable web, mobile, and AI-powered systems. Currently running Requester, a live AI-driven approval workflow platform, while delivering production-grade solutions at HT Works.';
+interface Job {
+  company: string;
+  place: string;
+  roles: { title: string; dates: string; points?: string[] }[];
+  text?: string;
+  points?: string[];
+  tools: string[];
+  /** For a company with several roles: the tools belong to all of them */
+  toolsLabel?: string;
+}
+
+const jobs: Job[] = [
+  {
+    company: 'Requester',
+    roles: [{ title: requester.role, dates: requester.dates }],
+    place: 'Web',
+    text: 'I started Requester, a web app where teams ask for things and get them approved.',
+    points: [
+      'Made the builder for forms and approval steps, top to bottom, with branches side by side.',
+      'Added approve or reject from a link in the email, confirmed on the next page.',
+      'Built Rex, a built-in assistant that drafts a request or builds a form from a sentence.',
+      'Set up billing per approver, and database rules that limit members to their own workspaces.',
+    ],
+    tools: requester.tools,
+  },
+  {
+    company: 'HT Works',
+    place: htWorks.place,
+    roles: htWorks.roles.map(({ points, more = [], ...role }) => ({
+      ...role,
+      points: [...points, ...more].map((point) => `${point}.`),
+    })),
+    tools: htWorks.tools,
+    toolsLabel: 'Built with: ',
+  },
+  {
+    company: 'Suno Analytics',
+    roles: [{ title: 'Founding Engineer, part-time', dates: 'Feb 2025 to Feb 2026' }],
+    place: 'Remote',
+    points: [
+      'Designed the engine of a spreadsheet you change by asking in plain words.',
+      'Designed the data layer that let AI agents read and write that spreadsheet.',
+      'Built a system for products, stock and money, linked to QuickBooks, with live dashboards.',
+    ],
+    tools: ['React', 'TypeScript', 'PostgreSQL'],
+  },
+  {
+    company: 'ElitePSD',
+    roles: [{ title: 'Freelance Designer', dates: '2016 to now' }],
+    place: 'Remote',
+    text: 'ElitePSD is my design name for freelance brand and interface design, and esports graphics.',
+    points: [
+      'Made esports match day and result graphics.',
+      'Designed product posters and supplement adverts.',
+      'Designed channel headers and social graphics.',
+    ],
+    tools: ['Photoshop', 'Illustrator', 'Figma'],
+  },
+];
+
+const studies = [
+  {
+    title: 'Vital, final year project',
+    dates: '2022 to 2023',
+    text: 'Remote patient monitoring: a Flutter app with Firebase, and a Flask and Python service for forecasting vital signs.',
+  },
+  placementYear,
+  {
+    title: 'ONCO, student project',
+    dates: '2020 to 2021',
+    text: 'Cancer detection from images, a team of six. I worked on the app and the lung cancer model.',
+  },
+];
+
+const projects = [
+  {
+    ...burrow,
+    text: 'A Mac file manager that turns any folder into a table or a board.',
+    tools: ['Swift', 'SwiftUI', 'AppKit'],
+  },
+  {
+    ...prayr,
+    text: 'Prayer times, the Qur’an and du’as in one free web app. Design and engineering in a team of two.',
+    tools: ['React', 'Supabase', 'Cloudflare'],
+  },
+];
+
+const skills = [
+  ['Languages', 'TypeScript, JavaScript, Python, Dart, Swift, SQL, C#'],
+  ['Frontend', 'React, Next.js, Angular, Flutter, Tailwind CSS'],
+  ['Backend and data', 'Flask, .NET, REST APIs, PostgreSQL, Supabase, MySQL, MongoDB, Firebase'],
+  ['AI in products', 'Claude API, OpenAI API, Azure OpenAI, tool calling, structured outputs'],
+  ['Cloud and tools', 'Cloudflare, Azure, Polar, Git, GitHub Actions, Vitest, Jira, Linear'],
+  ['Design', 'Figma, Photoshop, Illustrator'],
+];
 ---
 
 <Layout
-  title="Résumé — Hammadh Arquil"
-  description="Résumé of Hammadh Arquil — software engineer and founder based in Colombo, Sri Lanka."
-  file="about/resume.pdf"
+  title="Résumé, Hammadh Arquil"
+  description="Résumé of Hammadh Arquil, full-stack engineer and designer in Kandy, Sri Lanka."
 >
-  <article class="resume container-page">
-    <p class="ws-cmd no-print">cat about/resume.pdf</p>
-    <header class="resume-header resume-section">
-      <div class="resume-id">
-        <h1>Hammadh Arquil</h1>
-        <p class="resume-role">Software Engineer & Product Designer · Colombo, Sri Lanka</p>
-        <p class="resume-contacts">
-          <a href="https://hammadh.dev">hammadh.dev</a>
-          <span aria-hidden="true">·</span>
-          <a href="mailto:hammadharquil@gmail.com">hammadharquil@gmail.com</a>
-          <span aria-hidden="true">·</span>
-          <a href="https://github.com/hammvdh" target="_blank" rel="noopener noreferrer">github.com/hammvdh</a>
-          <span aria-hidden="true">·</span>
-          <a href="https://www.linkedin.com/in/hammadharquil/" target="_blank" rel="noopener noreferrer">linkedin.com/in/hammadharquil</a>
-        </p>
-      </div>
-      <button id="print-btn" class="print-btn no-print" type="button">Print or save as PDF</button>
+  <article class="container-page">
+    <header>
+      <h1 class="headline">Hammadh Arquil</h1>
+      <p class="lead">Full-stack engineer and designer · Kandy, Sri Lanka<br />Open to remote work and relocation.</p>
+      <ul class="contacts">
+        <li><a class="link" href="https://hammadh.dev">hammadh.dev</a></li>
+        <li><a class="link" href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+        <li><a class="link" href={GITHUB}>github.com/hammvdh</a></li>
+        <li><a class="link" href={LINKEDIN}>linkedin.com/in/hammadharquil</a></li>
+      </ul>
+      <button type="button" class="button quiet" data-print data-print-hide>Print or save as PDF</button>
     </header>
 
-    <section class="resume-section">
-      <h2>Summary</h2>
-      <p class="resume-summary">{summary}</p>
-    </section>
+    <div class="parts">
+      <Part title="About">
+        <p>
+          I started as a freelance designer in 2016 and took my first software job in 2021. On Requester and Burrow I do
+          both, from the first screen to the release.
+        </p>
+      </Part>
 
-    <section class="resume-section">
-      <h2>Experience</h2>
-      <ul class="resume-list">
-        {experience.map((e) => (
-          <li class="resume-entry">
-            <div class="entry-head">
-              <span class="entry-role">{e.role}</span>
-              <span class="entry-dates">{e.start} – {e.end}</span>
-            </div>
-            <div class="entry-sub">
-              <a
-                href={e.companyUrl ?? '#'}
-                target={e.companyUrl ? '_blank' : undefined}
-                rel={e.companyUrl ? 'noopener noreferrer' : undefined}
-              >
-                {e.company}
-              </a>
-              {e.location && <span class="entry-loc">— {e.location}</span>}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="resume-section">
-      <h2>Education</h2>
-      <ul class="resume-list">
-        {education.map((ed) => (
-          <li class="resume-entry">
-            <div class="entry-head">
-              <span class="entry-role">{ed.degree}</span>
-              <span class="entry-dates">{ed.start} – {ed.end}</span>
-            </div>
-            <div class="entry-sub">
-              {ed.institutionUrl ? (
-                <a href={ed.institutionUrl} target="_blank" rel="noopener noreferrer">{ed.institution}</a>
-              ) : (
-                <span>{ed.institution}</span>
-              )}
-              <span class="entry-loc">— {ed.location}</span>
-              {ed.highlights && ed.highlights.length > 0 && (
-                <span class="entry-loc">— {ed.highlights.join(', ')}</span>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="resume-section">
-      <h2>Selected projects</h2>
-      <ul class="resume-list">
-        {projects.map((p) => (
-          <li class="resume-entry">
-            <div class="entry-head">
-              <a class="entry-role" href={`/work/${p.id}`}>{p.data.title}</a>
-              <span class="entry-dates">{p.data.yearRange ?? p.data.year}</span>
-            </div>
-            <div class="entry-sub">
-              <span>{p.data.role}</span>
-              {p.data.stack.length > 0 && (
-                <span class="entry-loc">— {p.data.stack.join(' · ')}</span>
-              )}
-            </div>
-            <p class="entry-summary">{p.data.summary}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="resume-section">
-      <h2>Skills</h2>
-      <div class="resume-skills">
-        {Object.entries(techStack).map(([category, techs]) => (
-          <div>
-            <p class="resume-skill-category">{category}</p>
-            <p class="resume-skill-list">{techs.join(' · ')}</p>
+      <Part title="Experience">
+        {jobs.map(({ company, roles, place, text, points, tools, toolsLabel }) => (
+          <div class="entry">
+            <h3>{company} <span>{place}</span></h3>
+            {roles.map(({ title, dates, points }) => (
+              <div class="job">
+                <p class="row"><span>{title}</span> <Dates text={dates} /></p>
+                {points && <ul>{points.map((point) => <li>{point}</li>)}</ul>}
+              </div>
+            ))}
+            {text && <p class="text">{text}</p>}
+            {points && <ul>{points.map((point) => <li>{point}</li>)}</ul>}
+            <p class="tools">{toolsLabel}{tools.join(', ')}</p>
           </div>
         ))}
-      </div>
-    </section>
+      </Part>
+
+      <Part title="Education">
+        <div class="entry">
+          <h3 class="row">BSc (Hons) Computer Science, First Class Honours <Dates text="2019 to 2023" /></h3>
+          <p class="tools">University of Westminster, studied at Informatics Institute of Technology (IIT), Colombo</p>
+        </div>
+        {studies.map(({ title, dates, text }) => (
+          <div class="entry">
+            <h3 class="row">{title} <Dates text={dates} /></h3>
+            <p class="text">{text}</p>
+          </div>
+        ))}
+      </Part>
+
+      <Part title="Projects">
+        {projects.map(({ name, dates, site, text, tools }) => (
+          <div class="entry">
+            <h3 class="row"><span>{name} <a class="link" href={site}>{host(site)}</a></span> <Dates text={dates} /></h3>
+            <p class="text">{text}</p>
+            <p class="tools">{tools.join(', ')}</p>
+          </div>
+        ))}
+      </Part>
+
+      <Part title="Skills">
+        <dl>
+          {skills.map(([group, list]) => <div class="entry"><dt>{group}</dt><dd>{list}</dd></div>)}
+        </dl>
+      </Part>
+    </div>
   </article>
 </Layout>
 
 <style>
-  .resume {
-    padding-top: 2rem;
-    padding-bottom: 4rem;
-  }
-  @media (min-width: 640px) {
-    .resume { padding-top: 3rem; }
+  header { padding-top: 64px; }
+  .lead { margin-top: 16px; }
+  .contacts { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-block: 24px; font-size: 15px; line-height: 22px; }
+
+  .parts { --part-gap: 0px; margin-top: 64px; }
+  .parts > :global(.part) { padding-block: 32px 48px; border-top: 1px solid var(--border); }
+
+  .entry + .entry { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+  h3 { font-size: 16px; line-height: 24px; font-weight: 600; }
+  h3 > :global(:is(span, a)),
+  h3 a { font-weight: 400; }
+  h3 > span:not(:has(a)) { margin-left: 8px; font-size: 14px; color: var(--fg-muted); }
+  h3 span:has(a) { font-weight: 600; }
+  h3 a { margin-left: 8px; font-size: 14px; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; }
+  p.row { font-size: 15px; line-height: 24px; font-weight: 500; }
+  .text,
+  .entry li { max-width: var(--text); font-size: 15px; line-height: 24px; text-wrap: pretty; }
+  .text { margin-top: 8px; }
+  .entry ul { margin-top: 8px; padding-left: 16px; list-style: disc; }
+  .entry li::marker { color: #8e9097; font-size: 0.8em; }
+  .entry li + li { margin-top: 4px; }
+  .job + .job { margin-top: 16px; }
+  .tools { margin-top: 8px; font-size: 14px; line-height: 22px; color: var(--fg-muted); }
+
+  dl > div { display: grid; grid-template-columns: 160px 1fr; gap: 24px; font-size: 15px; line-height: 24px; }
+  dl > .entry + .entry { margin-top: 12px; padding-top: 12px; }
+  dt { font-weight: 600; }
+
+  @media (max-width: 700px) {
+    header { padding-top: 48px; }
+    .contacts { flex-direction: column; gap: 0; }
+    .contacts a { display: inline-block; padding-block: 11px; }
+    .parts { margin-top: 48px; }
+    .parts > :global(.part) { margin-top: 0 !important; padding-block: 24px 32px; }
+    .row { flex-direction: column; gap: 0; }
+    dl > div { display: block; }
   }
 
-  .resume-header {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    margin-bottom: 2.5rem;
-  }
-  @media (min-width: 640px) {
-    .resume-header {
-      flex-direction: row;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
-  }
-
-  .resume-id h1 {
-    font-family: var(--font-display);
-    font-size: 2rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    margin: 0;
-    color: var(--fg);
-  }
-  @media (min-width: 640px) {
-    .resume-id h1 { font-size: 2.5rem; }
-  }
-  .resume-role {
-    font-family: var(--font-display);
-    color: var(--fg-muted);
-    margin: 0.25rem 0 0.75rem;
-    font-size: 1rem;
-  }
-  .resume-contacts {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--fg-subtle);
-    margin: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-  .resume-contacts a {
-    color: var(--fg-muted);
-    transition: color var(--duration-fast) ease;
-  }
-  .resume-contacts a:hover { color: var(--accent); }
-
-  .print-btn {
-    align-self: flex-start;
-    border: 1px solid var(--border);
-    padding: 0.5rem 0.9rem;
-    border-radius: 8px;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--fg-muted);
-    transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease;
-  }
-  .print-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-
-  .resume-section {
-    margin-bottom: 2rem;
-  }
-  .resume-section h2 {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--fg-subtle);
-    margin: 0 0 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .resume-summary {
-    color: var(--fg);
-    margin: 0;
-    line-height: var(--leading-loose);
-    max-width: var(--max-prose);
-  }
-
-  .resume-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-  }
-  .resume-entry { color: var(--fg); }
-
-  .entry-head {
-    display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
-    margin-bottom: 0.25rem;
-  }
-  @media (min-width: 640px) {
-    .entry-head {
-      flex-direction: row;
-      justify-content: space-between;
-      align-items: baseline;
-    }
-  }
-  .entry-role {
-    color: var(--fg);
-    font-weight: 500;
-  }
-  a.entry-role { transition: color var(--duration-fast) ease; }
-  a.entry-role:hover { color: var(--accent); }
-  .entry-dates {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--fg-subtle);
-  }
-  .entry-sub {
-    color: var(--fg-muted);
-    font-size: 0.92rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-  }
-  .entry-sub a {
-    color: var(--fg-muted);
-    transition: color var(--duration-fast) ease;
-  }
-  .entry-sub a:hover { color: var(--accent); }
-  .entry-loc { color: var(--fg-subtle); }
-  .entry-summary {
-    color: var(--fg-muted);
-    font-size: 0.9rem;
-    margin: 0.4rem 0 0;
-    line-height: var(--leading-body);
-    max-width: var(--max-prose);
-  }
-
-  .resume-skills {
-    display: flex;
-    flex-direction: column;
-    gap: 0.85rem;
-  }
-  .resume-skill-category {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--fg-subtle);
-    margin: 0 0 0.2rem;
-  }
-  .resume-skill-list {
-    color: var(--fg);
-    font-size: 0.9rem;
-    margin: 0;
-    line-height: var(--leading-body);
+  @media print {
+    article { padding: 0; }
+    header { padding-top: 0; }
+    .headline { font-size: 26px; line-height: 32px; }
+    .lead { margin-top: 4px; font-size: 13px; line-height: 19px; }
+    .contacts { flex-direction: row; margin-block: 8px 0; gap: 0 16px; font-size: 12px; line-height: 18px; }
+    .parts { margin-top: 14px; }
+    .parts > :global(.part) { display: grid; grid-template-columns: 110px 1fr; margin-top: 0 !important; padding-block: 10px 12px; }
+    .parts :global(.part > .body) { grid-column: 2; }
+    .parts :global(.part h2) { font-size: 14px; line-height: 20px; }
+    .parts :global(.body > p),
+    h3, p.row, .text, .tools, .entry li, dl > div { font-size: 12px; line-height: 17px; }
+    .entry :global(.dates),
+    h3 > span:not(:has(a)),
+    h3 a { font-size: 12px; line-height: 17px; }
+    .row { flex-direction: row; }
+    .parts > :global(#education),
+    .entry { break-inside: avoid; }
+    .job + .job { margin-top: 6px; }
+    .entry + .entry { margin-top: 8px; padding-top: 8px; }
+    .text, .tools, .entry ul { margin-top: 3px; }
+    dl > .entry + .entry { margin-top: 4px; padding-top: 4px; }
+    dl > div { display: grid; grid-template-columns: 120px 1fr; }
   }
 </style>
 
 <script>
-  function setupPrint() {
-    const btn = document.getElementById('print-btn');
-    if (!btn || (btn as HTMLElement).dataset.bound === '1') return;
-    (btn as HTMLElement).dataset.bound = '1';
-    btn.addEventListener('click', () => window.print());
-  }
-  setupPrint();
-  document.addEventListener('astro:page-load', setupPrint);
+  document.querySelector('[data-print]')!.addEventListener('click', () => print());
 </script>

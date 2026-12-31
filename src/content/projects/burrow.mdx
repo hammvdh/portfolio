@@ -1,67 +1,108 @@
 ---
 title: 'Burrow'
-summary: 'A native Mac file manager with Notion-style notes and databases over your own folders, kept as plain files.'
-image: '/images/projects/burrow.jpg'
+summary: 'A Mac file manager that turns any folder into a table or a board. Your files stay where they are.'
 year: 2026
-yearRange: 'Oct 2026 – Present'
+yearRange: '2026 to now'
+platform: 'macOS 15 or later'
 category: 'apps'
-role: 'Founder & sole developer'
-stack: ['Swift 6', 'SwiftUI', 'AppKit', 'Observation', 'Sparkle', 'SwiftTerm', 'Polar', 'Cloudflare Workers', 'Astro']
+role: 'Founder, design and engineering'
 featured: true
 caseStudy: true
 status: 'live'
 links:
   live: 'https://tryburrow.app'
 publishedAt: 2026-12-05
-order: 2
-release:
-  version: 'v1.6'
-  date: 2026-12-01
+updatedAt: 2026-12-31
+order: 1
 ---
 
-## Context
+import Part from '../../components/Part.astro';
+import Shot from '../../components/Shot.astro';
 
-Finder hasn't really changed in years. It has no address bar you can type into, no real cut and paste, no split view, and almost everything sits behind a menu or the mouse. The usual way out is an app like Notion, which organises your work well but keeps it in someone else's database.
+<Shot
+  id="B3"
+  alt="A folder of notes shown as a table, with a status, a due date and a word count for each note."
+  caption="A folder of notes as a table. Set a status, filter by it, include subfolders."
+  still={{ src: '/images/work/burrow-table.jpg', width: 1600, height: 1054 }}
+  phoneStill={{ src: '/images/work/burrow-table-phone.jpg', width: 874, height: 1054 }}
+  loop={{ src: '/video/burrow-table.mp4' }}
+  transition="win-burrow"
+  eager
+/>
 
-Burrow is Finder meets Notion, on your own files. It puts tables, boards, a calendar and linked Markdown notes over ordinary folders, so everything stays as plain files that every other app can still open. It's for people who make things: folders, notes and databases in one native app.
+<Part title="The problem">
 
-## What it is
+I got tired of Finder sending me off to other apps for basic things: working across two folders, checking git, keeping notes next to project files.
 
-- **Cmd+K for everything.** Every command is in a palette, and typing a few letters jumps to any folder, ranked by how often and how recently you go there.
-- **Any folder, a database.** Give any file properties (notes keep theirs in front matter) and see the folder as a table, list, board, gallery or calendar you can filter, sort and group. Markdown notes get links, embeds and a graph view.
-- **Every folder, side by side.** Tabs, split panes and saved workspaces, plus the habits Windows Explorer users miss on a Mac: cut and paste, a typeable address bar and mouse back buttons.
-- **Dev-aware.** Git status, diffs and commits in place, a built-in terminal, code previews, and a `burrow` command that lets a terminal or coding agent ask Burrow what's selected and which folder is open, without ever changing files.
-- **Everything else in the same window.** Image actions, archives you open as folders, a Today start page, Free Up Space, past versions from your backups, and SFTP servers in a pane.
+I wanted Finder to be my workspace, not just the place my files live. Burrow is that, for people who like to work from the keyboard.
 
-## Decisions
+<Shot
+  id="B1"
+  alt="A folder called images in Burrow. A photo of an elephant has just been moved into it from the Sri Lanka 2026 folder."
+  caption="A trip photo, moved into the blog folder."
+  still={{ src: '/images/work/burrow-split.jpg', width: 1600, height: 1054 }}
+  phoneStill={{ src: '/images/work/burrow-split-phone.jpg', width: 640, height: 800 }}
+  loop={{ src: '/video/burrow-split.mp4', startAt: 6.3 }}
+/>
 
-**Native and keyboard-first.** Burrow is Swift 6 with SwiftUI, dropping to AppKit where SwiftUI falls short, and state built on Observation. Real Quick Look, real drag and drop, Finder tags, system icons and Trash with undo were non-negotiable.
+</Part>
 
-**Designed like a modern tool, not a Finder skin.** Quiet neutral surfaces, one indigo accent, hairline borders and dense rows. There is no toolbar of icons: "Jump to… Cmd+K" is the front door, and shortcuts are shown as key caps.
+<Part kicker="Decision 1" title="One search box is the front door">
 
-**Ask late, and stay quiet.** Burrow never asks for a permission until you do something that needs it. It has no telemetry: it goes online only for your licence, updates, giveaways, feedback you send, and things you ask for, like git, your servers and Photo Map's maps.
+I could have filled a toolbar with icons. Instead, you type what you want.
 
-**Pay once.** $19 for two Macs and a year of updates, no subscription.
+Press Command and K, type a few letters, and run any action. It shows each action's keys too, so it doubles as the reference.
 
-**No Mac App Store.** The App Store requires the sandbox, which would take away the parts people buy Burrow for: replacing Finder as the default, the terminal, the `burrow` command and parts of git. Selling a cut-down build under the same name would break trust, so Burrow ships directly as a notarized universal build, updated with Sparkle and licensed through Polar.
+The cost: what lives only behind a key press is easy to miss. So everyday actions also have buttons you can see, like a New menu and a bar that appears when you select several files.
 
-## What was hard
+<Shot
+  id="B2"
+  alt="A search box over the window. 2026 is typed, and the best match is a folder called Sri Lanka 2026."
+  caption="Jumping to a folder from the search box. It can resize a photo too."
+  still={{ src: '/images/work/burrow-palette.jpg', width: 1600, height: 1054 }}
+  phoneStill={{ src: '/images/work/burrow-palette-phone.jpg', width: 896, height: 672 }}
+  loop={{ src: '/video/burrow-palette.mp4', startAt: 1.4 }}
+/>
 
-Speed on huge folders. Reading metadata file by file was far too slow, so Burrow reads it in bulk with `getattrlistbulk`, fetches tags only for the rows on screen, sorts and filters off the main thread, and draws the list with a virtualised view that only builds visible rows. In a Debug build, a 100,000-file folder went from opening in 12.9 seconds to 1.1 seconds, and the longest stall on the main thread from 320 ms to 60 ms.
+</Part>
 
-The same rule protects the window everywhere else: every read happens off the main thread, with a timeout, so a sleeping external drive never freezes it. Graph View indexes 100,000 notes and 547,000 links in about four seconds in an optimised build.
+<Part kicker="Decision 2" title="Your folders stay plain files">
 
-## Shipping
+Burrow has nothing to import. It shows the folders already on your Mac.
 
-I made the first commit on 29 October 2026 and shipped **1.0 on 2 November**. Releases followed every few days, ten versions in a month:
+Add a status or a due date and the value goes with the file. A note keeps it as plain text at the top, where other apps can read it. Other files carry it the way they carry Finder tags.
 
-- **1.1** (2 Nov): SFTP servers in a pane, workspaces in the sidebar, a proper Trash page, and macOS Sequoia support.
-- **1.2** (18 Nov): Graph View for notes, photos on a map, data files you can chart, Folder Rules, and text in pictures you can search.
-- **1.3** (22 Nov): workspaces like a browser's spaces, a Today page to start from, and your project's scripts a click away.
-- **1.4** (25 Nov): Free Up Space, an iPhone's photos and AirDrop in the sidebar, then 1.4.1–1.4.3: drag-to-upload into web pages, a round of file-safety fixes, and the in-app giveaway.
-- **1.5** (28 Nov): time travel through your backups, archives you can walk into, a Finder-style list, and your own keyboard shortcuts.
-- **1.6** (1 Dec): working with AI agents, a better right-click menu, and the `burrow` command.
+The cost: zip and 7z files leave those values behind for anything that isn't a note (tar.gz keeps them). Web uploads usually drop them too. And the table's column setup lives in Burrow, not in the folder.
 
-## Launch
+</Part>
 
-Burrow launched on Product Hunt on **5 December 2026** and finished **#14 for the day**, with an in-app giveaway of 100 free licences. Claiming happens inside the app, so it only works on a Mac, and a phone gets a "Send it to my Mac" email instead. The site is a static Astro site on Cloudflare Pages, and a small Cloudflare Worker handles licence emails, the giveaway and feedback. Burrow runs on macOS 15 or later, on Apple silicon and Intel.
+<Part kicker="Decision 3" title="Not in the Mac App Store">
+
+The App Store is the easy place to be found and trusted. But its rules would take away replacing Finder, the terminal, the `burrow` command and parts of git. Store buyers would get less than the website shows.
+
+So I sell it directly. Apple scans it for malware, but it is not in the Store. The cost: no Store to help people find and trust it, and updates and licences are mine to run.
+
+<Shot
+  id="B4"
+  alt="The git window in Burrow for a project called lanka-trails, with its four changed files."
+  caption="Git inside Burrow. Parts of it would not work in an App Store build."
+  still={{ src: '/images/work/burrow-git.jpg', width: 1600, height: 1054 }}
+  phoneStill={{ src: '/images/work/burrow-git-phone.jpg', width: 572, height: 384 }}
+  loop={{ src: '/video/burrow-git.mp4', startAt: 5.9 }}
+/>
+
+</Part>
+
+<Part title="How it is built">
+
+Swift, with SwiftUI and AppKit. It is signed and notarized, updates itself with Sparkle and takes payment through Polar.
+
+Folders are read in the background, and only the rows on screen are drawn. In a debug build, opening a folder of 100,000 files went from 12.9 seconds to 1.1.
+
+</Part>
+
+<Part title="Where it stands">
+
+Live at tryburrow.app. Free for 14 days, then $19 once.
+
+</Part>

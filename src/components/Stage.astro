@@ -1,0 +1,37 @@
+---
+// The coloured frame of one product on the home page. Its real pictures stand inside with the same
+// space on every side, and the whole frame opens the case study.
+interface Props {
+  href: string;
+  label: string;
+  /** The product's own colour */
+  ground: string;
+}
+const { href, label, ground } = Astro.props;
+---
+
+<a class="stage" href={href} style={`--ground: ${ground}`}>
+  <span class="sr-only">{label}: </span>
+  <div class="inside"><slot /></div>
+</a>
+
+<style>
+  .stage {
+    /* Also the space between two pictures. 56px on a laptop. */
+    --space: max(20px, 5cqw);
+    display: block;
+    overflow: hidden;
+    padding: var(--space);
+    /* The corner of the Mac windows on the case pages */
+    border-radius: 1.75cqw;
+    background: var(--ground);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .inside { transition: transform 240ms var(--lift); }
+    .stage:hover .inside { transform: translateY(-3px); }
+  }
+  @media (max-width: 700px) {
+    .stage { border-radius: 12px; }
+  }
+</style>

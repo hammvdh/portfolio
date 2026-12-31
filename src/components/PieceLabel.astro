@@ -1,0 +1,21 @@
+---
+// The words of one design piece: name and what it is on the left, its year alone on the right.
+import type { DesignPiece } from '../data/designWork';
+
+interface Props {
+  piece: DesignPiece;
+}
+const { name, what, credit, year } = Astro.props.piece;
+---
+
+<span class="label">
+  <span><b>{name}</b> {what}{credit && `, ${credit}`}</span>
+  {typeof year === 'number' ? <time datetime={String(year)}>{year}</time> : <span class="years">{year}</span>}
+</span>
+
+<style>
+  .label { display: flex; justify-content: space-between; gap: 24px; color: var(--fg-muted); }
+  b { margin-right: 4px; font-weight: 500; color: var(--fg); }
+  time,
+  .years { font-variant-numeric: tabular-nums; }
+</style>

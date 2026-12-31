@@ -1,26 +1,127 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Identity from '../components/workspace/Identity.astro';
-import Work from '../components/workspace/Work.astro';
-import Experience from '../components/workspace/Experience.astro';
-import ElitePSD from '../components/workspace/ElitePSD.astro';
-import Writing from '../components/workspace/Writing.astro';
-import Activity from '../components/workspace/Activity.astro';
-import Stack from '../components/workspace/Stack.astro';
-import Contact from '../components/workspace/Contact.astro';
+import Art from '../components/Art.astro';
+import BurrowWindow from '../components/BurrowWindow.astro';
+import Education from '../components/Education.astro';
+import Experience from '../components/Experience.astro';
+import PieceLabel from '../components/PieceLabel.astro';
+import PrayrWindow from '../components/PrayrWindow.astro';
+import RequesterWindow from '../components/RequesterWindow.astro';
+import Section from '../components/Section.astro';
+import Victories from '../components/Victories.astro';
+import WorkEntry from '../components/WorkEntry.astro';
+import { gfuel, waja } from '../data/designWork';
+import { EMAIL } from '../data/contact';
+
+// Widths on the 1120px page. With them the poster and the header are equally tall.
+const smaller = [
+  { piece: gfuel, width: 231 },
+  { piece: waja, width: 865 },
+];
 ---
 
-<Layout
-  home
-  title="Hammadh Arquil — Software Engineer & Product Designer"
-  description="Full-stack software engineer and founder building scalable web, mobile, and AI-powered systems. Currently running Requester, a live AI-driven approval workflow platform, while delivering production-grade solutions at HT Works."
->
-  <Identity />
-  <Work />
-  <Experience />
-  <ElitePSD />
-  <Writing />
-  <Activity />
-  <Stack />
-  <Contact />
+<Layout title="Hammadh Arquil, engineer and designer" darkEnd>
+  <div class="container-page">
+    <div class="hero">
+      <h1 class="headline">I design and build software products.</h1>
+      <p class="lead">
+        Full-stack engineer and designer in Kandy, Sri Lanka.
+        <span class="together">I build <a href="/work/burrow">Burrow</a>, <a href="/work/requester">Requester</a> and <a href="/work/prayr">Prayr</a>.</span>
+        Open to remote work and relocation.
+      </p>
+      <p class="actions">
+        <a class="button" href={`mailto:${EMAIL}`}>Email me</a>
+        <a class="button quiet" href="/resume">CV</a>
+      </p>
+    </div>
+
+    <section id="work" aria-label="Work">
+      <WorkEntry slug="burrow" name="Burrow" line="A file manager for Mac" site="https://tryburrow.app">
+        <BurrowWindow />
+      </WorkEntry>
+
+      <WorkEntry
+        slug="requester"
+        name="Requester"
+        line="Requests and approvals for teams"
+        site="https://www.getrequester.com"
+      >
+        <RequesterWindow />
+      </WorkEntry>
+
+      <WorkEntry slug="prayr" name="Prayr" line="Prayer times, the Qur’an and du’as" site="https://prayr-app.com">
+        <PrayrWindow />
+      </WorkEntry>
+    </section>
+
+    <section class="design" aria-labelledby="design">
+      <header>
+        <h2 id="design">Design work</h2>
+        <a href="/design">All design work <span class="arrow" aria-hidden="true">→</span></a>
+      </header>
+      <Victories />
+      <div class="smaller">
+        {smaller.map(({ piece, width }) => (
+          <figure>
+            <Art piece={piece} art={piece.art[0]} href={`/design#${piece.id}`} width={width} />
+            <figcaption><PieceLabel piece={piece} /></figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <Section title="About" id="about">
+    <p class="statement">
+      I started as a freelance designer in 2016 and took my first software job in 2021. On Requester and Burrow I do
+      both, from the first screen to the release.
+    </p>
+  </Section>
+
+  <Section title="Experience" id="experience" wide>
+    <Experience />
+  </Section>
+
+  <Section title="Education" id="education" band>
+    <Education />
+  </Section>
 </Layout>
+
+<style>
+  .hero { padding-top: 72px; }
+  .lead { margin-top: 20px; }
+  .together { white-space: nowrap; }
+  .lead a { color: var(--fg); }
+  .lead a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .actions { display: flex; gap: 8px; margin-top: 24px; }
+
+  #work { margin-top: 56px; scroll-margin-top: 24px; }
+
+  .design { margin-top: 128px; }
+  .design header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 24px; }
+  .design h2 { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; }
+  .design header a { padding-block: 4px; font-size: 14px; line-height: 20px; font-weight: 500; }
+  /* The shapes of the two files, so both are equally tall */
+  .smaller { display: grid; grid-template-columns: 0.8fr 2.9987fr; gap: 24px; align-items: start; margin-top: 40px; }
+  figcaption { margin-top: 12px; font-size: 14px; line-height: 20px; }
+  figure:has(a:hover) :global(b) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+  /* Pulled up so its first line sits level with the heading beside it */
+  .statement { margin-top: -5px; font-size: 36px; line-height: 46px; font-weight: 500; letter-spacing: -0.025em; }
+
+  @media (max-width: 359px) {
+    .together { white-space: normal; }
+  }
+  @media (max-width: 700px) {
+    .hero { padding-top: 48px; }
+    /* 44 px touch targets, same look */
+    .actions .button { position: relative; }
+    .actions .button::after { content: ''; position: absolute; inset: -2px 0; }
+    .design { margin-top: 96px; }
+    .design h2 { font-size: 24px; line-height: 30px; }
+    /* 44 px touch target, same place */
+    .design header a { margin-block: -8px; padding-block: 12px; }
+    .statement { margin-top: 0; font-size: 25px; line-height: 34px; }
+    .smaller { grid-template-columns: 1fr; margin-top: 32px; }
+  }
+</style>

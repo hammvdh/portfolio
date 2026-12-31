@@ -1,0 +1,32 @@
+---
+// Pause and play for a recording. scripts/loops.ts shows it and gives it its name.
+---
+
+<button type="button" data-toggle hidden></button>
+
+<style>
+  button {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    color: var(--fg-muted);
+    transition: color var(--hover);
+  }
+  button:hover { color: var(--fg); }
+  button::before {
+    content: '';
+    display: block;
+    width: 10px;
+    height: 12px;
+    margin: auto;
+    background: linear-gradient(to right, currentColor 3px, transparent 3px 7px, currentColor 7px);
+  }
+  button[data-paused]::before {
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  /* Phones get stills */
+  @media (max-width: 700px) {
+    button { display: none; }
+  }
+</style>

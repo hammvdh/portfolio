@@ -1,0 +1,47 @@
+---
+// A main section of the home page: its heading on the left, its body on the right.
+interface Props {
+  title: string;
+  id: string;
+  /** The heading goes above the body, which takes the whole width */
+  wide?: boolean;
+  /** Stands on a warm band across the page instead of under a line */
+  band?: boolean;
+}
+const { title, id, wide = false, band = false } = Astro.props;
+---
+
+<section id={id} class:list={{ band }} aria-labelledby={`${id}-title`}>
+  <div class="container-page">
+    <div class:list={['parts', { wide }]}>
+      <h2 id={`${id}-title`}>{title}</h2>
+      <div class="body"><slot /></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  section { margin-top: 128px; }
+  .parts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 24px;
+    padding-top: 72px;
+    border-top: 1px solid var(--border);
+  }
+  h2 { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; }
+  .body { grid-column: 2 / -1; min-width: 0; }
+  .wide .body { grid-column: 1 / -1; margin-top: 40px; }
+
+  .band { --bg: #efece4; --border-hover: #cfc9bb; padding-block: 96px; background: var(--bg); }
+  .band .parts { padding-top: 0; border-top: 0; }
+
+  @media (max-width: 700px) {
+    section { margin-top: 80px; }
+    .parts { display: block; padding-top: 40px; }
+    h2 { font-size: 24px; line-height: 30px; }
+    .body { margin-top: 20px; }
+    .wide .body { margin-top: 28px; }
+    .band { padding-block: 64px; }
+  }
+</style>

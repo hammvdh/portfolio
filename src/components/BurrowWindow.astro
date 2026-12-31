@@ -1,0 +1,63 @@
+---
+// Burrow on the home page: one Mac window and four recordings of it. The buttons under it choose one.
+import Choices from './Choices.astro';
+import Pause from './Pause.astro';
+import Stage from './Stage.astro';
+import { burrowViews } from '../data/burrowViews';
+---
+
+<div class="choice" data-loop>
+  <Stage href="/work/burrow" label="Burrow case study" ground="#423fdc">
+    <div class="views window" style="view-transition-name: win-burrow">
+      {burrowViews.map(({ id, alt, still, phoneStill, video, startAt }, i) => (
+        <div class="view" data-view={id}>
+          <picture>
+            <source media="(max-width: 700px)" srcset={phoneStill} width="874" height="1054" />
+            <img
+              src={still}
+              width="1600"
+              height="1054"
+              alt={alt}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              fetchpriority={i === 0 ? 'high' : undefined}
+              decoding="async"
+            />
+          </picture>
+          <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" src={video} data-start={startAt}></video>
+        </div>
+      ))}
+    </div>
+  </Stage>
+  <div class="under">
+    <Choices legend="What to show in Burrow" name="burrow-view" options={burrowViews.map(({ id, label }) => ({ value: id, label }))} />
+    <Pause />
+  </div>
+</div>
+
+<style>
+  .window {
+    overflow: hidden;
+    /* The corner of a Mac window at any size: 1.75% of its width, 90% of the frame's */
+    border-radius: 1.575cqw;
+    background: #fff;
+    box-shadow: var(--stand-shadow);
+  }
+  .view { position: relative; }
+  img,
+  video { display: block; width: 100%; height: auto; }
+  video { position: absolute; inset: 0; height: 100%; opacity: 0; }
+  video.playing { opacity: 1; }
+
+  .under { display: flex; justify-content: space-between; margin: 8px -11px 0 0; }
+
+  @media (max-width: 700px) {
+    .window { border-radius: 10px; }
+    /* The recordings are desktop windows. Phones get the stills made for them. */
+    video { display: none; }
+    .under { margin: 2px 0 0; }
+  }
+</style>
+
+<script>
+  import '../scripts/loops';
+</script>

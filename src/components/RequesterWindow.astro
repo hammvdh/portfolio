@@ -1,0 +1,59 @@
+---
+// Requester on the home page: the web app in one window. The buttons under it choose a screen.
+import { getImage } from 'astro:assets';
+import Choices from './Choices.astro';
+import Stage from './Stage.astro';
+import { requesterViews } from '../data/requesterViews';
+
+const views = await Promise.all(
+  requesterViews.map(async ({ still, phoneStill, ...view }) => ({
+    ...view,
+    still: await getImage({ src: still, widths: [1008, 2016], sizes: '(max-width: 1168px) 82vw, 1008px', quality: 88 }),
+    phoneStill: await getImage({ src: phoneStill, width: phoneStill.width, quality: 88 }),
+  })),
+);
+---
+
+<div class="choice">
+  <Stage href="/work/requester" label="Requester case study" ground="#ff6a00">
+    <div class="views window" style="view-transition-name: win-requester">
+      {views.map(({ id, alt, still, phoneStill }) => (
+        <div class="view" data-view={id}>
+          <picture>
+            <source
+              media="(max-width: 700px)"
+              srcset={phoneStill.src}
+              width={phoneStill.attributes.width}
+              height={phoneStill.attributes.height}
+            />
+            <img src={still.src} srcset={still.srcSet.attribute} alt={alt} loading="lazy" decoding="async" {...still.attributes} />
+          </picture>
+        </div>
+      ))}
+    </div>
+  </Stage>
+  <div class="under">
+    <Choices
+      legend="What to show in Requester"
+      name="requester-view"
+      options={requesterViews.map(({ id, label }) => ({ value: id, label }))}
+    />
+  </div>
+</div>
+
+<style>
+  .window {
+    overflow: hidden;
+    /* The same corner as the Mac window above it */
+    border-radius: 1.575cqw;
+    background: #fff;
+    box-shadow: var(--stand-shadow);
+  }
+  img { display: block; width: 100%; height: auto; }
+  .under { margin-top: 8px; }
+
+  @media (max-width: 700px) {
+    .window { border-radius: 10px; }
+    .under { margin-top: 2px; }
+  }
+</style>

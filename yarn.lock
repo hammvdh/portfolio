@@ -604,6 +604,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fontsource-variable/archivo@npm:^6.0.2":
+  version: 6.0.2
+  resolution: "@fontsource-variable/archivo@npm:6.0.2"
+  checksum: 10c0/ca890c8d39cc5ee3b0abbd76c7072a445159c4aeb727dd3a777284d4d84b0f4e084daed594096c5cd8585e2f7b9cdc76a152bc8cee10e218f99fc31a6e35df2f
+  languageName: node
+  linkType: hard
+
 "@fontsource-variable/geist-mono@npm:^5.3.0":
   version: 5.3.0
   resolution: "@fontsource-variable/geist-mono@npm:5.3.0"
@@ -2596,6 +2603,7 @@ __metadata:
     "@astrojs/react": "npm:^7.0.1"
     "@astrojs/rss": "npm:^4.0.19"
     "@astrojs/sitemap": "npm:^3.7.4"
+    "@fontsource-variable/archivo": "npm:^6.0.2"
     "@fontsource-variable/geist": "npm:^5.3.0"
     "@fontsource-variable/geist-mono": "npm:^5.3.0"
     "@fontsource/caveat": "npm:^5.3.0"

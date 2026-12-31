@@ -1,0 +1,106 @@
+---
+// One product picture in a window. While it is not made yet, `astro dev` shows a grey slot with its ID.
+// A build stops there, so a page can never go out with an empty slot.
+import Pause from './Pause.astro';
+
+interface Props {
+  /** ID in the picture list, e.g. 'R1'. Shown in the empty slot and in the build error. */
+  id: string;
+  /** What the picture shows, for people who cannot see it */
+  alt?: string;
+  caption?: string;
+  /** Shape of the empty slot. Without it: a 16:10 window, and 4:5 on phones. */
+  ratio?: string;
+  still?: { src: string; width: number; height: number };
+  /** Its own picture for phones, made for that size and never an automatic crop */
+  phoneStill?: { src: string; width: number; height: number };
+  /** A muted loop played over the still. It begins at `startAt`, the moment the still shows. */
+  loop?: { src: string; startAt?: number };
+  /** For pictures at the top of the page */
+  eager?: boolean;
+  /** The same name on two pages lets the window grow from one into the other */
+  transition?: string;
+}
+const { id, alt = '', caption, ratio, still, phoneStill, loop, eager = false, transition } = Astro.props;
+if (!still && import.meta.env.PROD) {
+  throw new Error(`Picture ${id} on ${Astro.url.pathname} is missing: give its <Shot> a "still". Caption: ${caption ?? 'none'}`);
+}
+const transitionName = transition ? `view-transition-name: ${transition}` : undefined;
+---
+
+<figure class="shot" data-loop={still && loop ? '' : undefined}>
+  {still ? (
+    <div class="frame window" style={transitionName}>
+      <picture>
+        {phoneStill && <source media="(max-width: 700px)" srcset={phoneStill.src} width={phoneStill.width} height={phoneStill.height} />}
+        <img
+          src={still.src}
+          width={still.width}
+          height={still.height}
+          alt={alt}
+          loading={eager ? 'eager' : 'lazy'}
+          fetchpriority={eager ? 'high' : undefined}
+          decoding="async"
+        />
+      </picture>
+      {loop && (
+        <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" src={loop.src} data-start={loop.startAt ?? 0}></video>
+      )}
+    </div>
+  ) : (
+    <div
+      class="frame empty"
+      style={[ratio && `--ratio: ${ratio}`, transitionName].filter(Boolean).join('; ') || undefined}
+      role="img"
+      aria-label={`Picture ${id}, not filmed yet`}
+    >{id}</div>
+  )}
+  {loop && <div class="pause"><Pause /></div>}
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .shot { position: relative; container-type: inline-size; }
+
+  .frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    /* The corner of a Mac window at any size. A smaller one shows the recording's dark corner line. */
+    border-radius: 1.75cqw;
+  }
+  .window { background: #fff; box-shadow: var(--window-shadow); }
+  img,
+  video { display: block; width: 100%; height: auto; }
+  video { position: absolute; inset: 0; height: 100%; opacity: 0; }
+  video.playing { opacity: 1; }
+
+  .empty {
+    display: grid;
+    place-items: center;
+    aspect-ratio: var(--ratio, 16 / 10);
+    border-radius: 12px;
+    background: var(--bg-elevated);
+    color: var(--fg-muted);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  figcaption { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+  [data-loop] figcaption { padding-right: 48px; }
+
+  /* Under the right corner of the picture, on the caption's line, taking no room of its own. */
+  .pause { position: absolute; right: -8px; margin-top: 6px; line-height: 0; }
+
+  @media (max-width: 700px) {
+    .frame { border-radius: 12px; }
+    .empty { aspect-ratio: var(--ratio, 4 / 5); }
+    /* Loops are desktop windows. Phones get the still made for them. */
+    video { display: none; }
+    [data-loop] figcaption { padding-right: 0; }
+  }
+</style>
+
+<script>
+  import '../scripts/loops';
+</script>

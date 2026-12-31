@@ -1,0 +1,98 @@
+---
+// The end of every page: say hello, then where he is and the other ways to find him.
+import { EMAIL, GITHUB, LINKEDIN } from '../data/contact';
+
+interface Props {
+  /** Light text on an ink band across the page. For the home page. */
+  dark?: boolean;
+}
+const { dark = false } = Astro.props;
+---
+
+<footer id="contact" class:list={{ dark }} data-print-hide>
+  <div class="container-page">
+    <div class="hello">
+      <h2>Say hello</h2>
+      <p class="line">Hiring, or have a project in mind? Email me.</p>
+      <p class="email">
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+        <button type="button" class="button-small" data-copy={EMAIL}><span aria-live="polite">Copy</span><span class="sr-only"> email address</span></button>
+      </p>
+    </div>
+    <div class="foot">
+      <p>Kandy, Sri Lanka (UTC+5:30)</p>
+      <p class="links">
+        <a href="/resume">CV</a>
+        <a href={GITHUB}>GitHub <span class="arrow out" aria-hidden="true">↗</span></a>
+        <a href={LINKEDIN}>LinkedIn <span class="arrow out" aria-hidden="true">↗</span></a>
+      </p>
+      <p class="top"><a href="#top">Back to top <span class="arrow up" aria-hidden="true">↑</span></a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer { margin-top: 128px; scroll-margin-top: 0; }
+  .dark {
+    --fg: #fbfbfa;
+    --fg-muted: #b4b6bc;
+    --border: rgb(255 255 255 / 0.16);
+    --tint: rgb(255 255 255 / 0.12);
+    --accent: #a9baff;
+    margin-top: 0;
+    padding-top: 80px;
+    background: #16171a;
+    color: var(--fg);
+  }
+  .hello { padding-top: 48px; border-top: 1px solid var(--border); }
+  .dark .hello { padding-top: 0; border-top: 0; }
+  h2 { font-size: 36px; line-height: 40px; font-weight: 600; letter-spacing: -0.025em; }
+  .line { margin-top: 12px; color: var(--fg-muted); }
+  .email { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 24px; }
+  .email a { font-size: 24px; line-height: 30px; font-weight: 500; letter-spacing: -0.01em; }
+  .email a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  button { min-width: 62px; }
+  .dark button:hover { background: rgb(255 255 255 / 0.2); }
+
+  .foot {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 24px;
+    margin-top: 64px;
+    padding-block: 16px 44px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--fg-muted);
+  }
+  .foot p { padding-block: 4px; }
+  .foot .links { display: flex; gap: 24px; padding-block: 0; }
+  .top { text-align: right; }
+  .foot a { padding-block: 4px; transition: color var(--hover); }
+  .foot a:hover { color: var(--fg); }
+
+  @media (max-width: 700px) {
+    footer:not(.dark) { margin-top: 96px; }
+    .dark { padding-top: 56px; }
+    .hello { padding-top: 32px; }
+    h2 { font-size: 28px; line-height: 32px; }
+    .email a { padding-block: 9px; font-size: 18px; line-height: 26px; }
+    .button-small { line-height: 44px; padding-inline: 14px; }
+    .foot { grid-template-columns: 1fr; gap: 0; margin-top: 40px; padding-block: 12px 32px; }
+    .foot p { padding-block: 0; line-height: 44px; }
+    .foot a { display: inline-block; padding-block: 0; }
+    /* "CV" is 19 px wide: 44 px touch target, same place */
+    .foot .links a:first-child { margin-inline: -13px; padding-inline: 13px; }
+    .top { text-align: left; }
+  }
+</style>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-copy]')!;
+  const label = button.querySelector('span')!;
+  button.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(button.dataset.copy!);
+    label.textContent = 'Copied';
+    setTimeout(() => (label.textContent = 'Copy'), 1600);
+  });
+</script>
