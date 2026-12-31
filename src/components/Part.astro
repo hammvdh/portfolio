@@ -1,0 +1,50 @@
+---
+// One part of a page: its heading on the left, its text and pictures on the right.
+import { slug } from '../lib/slug';
+
+interface Props {
+  title: string;
+  /** Small line above the heading, e.g. "Decision 1" */
+  kicker?: string;
+  /** Shows the heading as a small grey label, for a part whose text has its own headings */
+  quiet?: boolean;
+  id?: string;
+}
+const { title, kicker, quiet = false, id = slug(title) } = Astro.props;
+---
+
+<section class="part" id={id}>
+  <div class="heading">
+    {kicker && <p class="kicker">{kicker}</p>}
+    <h2 class:list={{ quiet }}>{title}</h2>
+  </div>
+  <div class="body"><slot /></div>
+</section>
+
+<style>
+  .part {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 24px;
+    scroll-margin-top: 32px;
+  }
+  .part:not(:first-child) { margin-top: var(--part-gap, 96px); }
+
+  h2 { font-size: 17px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+  .quiet { font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--fg-muted); }
+  .kicker { margin-bottom: 4px; font-size: 13px; line-height: 20px; color: var(--fg-muted); }
+
+  .body { grid-column: 2 / -1; }
+  .body > :global(p) { max-width: var(--text); }
+  .body > :global(p + p) { margin-top: 16px; }
+  .body > :global(:is(figure, .pair)) { margin-top: 32px; }
+  .body > :global(h3) { font-size: 17px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+  .body > :global(h3 + p) { margin-top: 8px; }
+  .body > :global(:is(figure, .pair) + h3) { margin-top: 64px; }
+
+  @media (max-width: 700px) {
+    .part { display: block; }
+    .part:not(:first-child) { margin-top: 64px; }
+    .heading { margin-bottom: 16px; }
+  }
+</style>

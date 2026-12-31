@@ -1,0 +1,25 @@
+---
+// "Mar 2025 to now". The months are marked up as dates; the words stay as written.
+interface Props {
+  text: string;
+}
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const parts = Astro.props.text.split(/([A-Z][a-z]{2} \d{4})/).map((text) => {
+  const [month, year] = text.split(' ');
+  const index = MONTHS.indexOf(month);
+  return { text, date: index >= 0 && `${year}-${String(index + 1).padStart(2, '0')}` };
+});
+---
+
+<span class="dates">{parts.map(({ text, date }) => (date ? <time datetime={date}>{text}</time> : text))}</span>
+
+<style>
+  .dates {
+    flex: none;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

@@ -1,0 +1,160 @@
+---
+// The three kinds of work: his products, companies, freelance design.
+import Dates from './Dates.astro';
+import { slug } from '../lib/slug';
+import { htWorks, products } from '../data/career';
+
+/** "React · TypeScript", where a new line never begins with the dot */
+const list = (words: string[]) => words.join('\u00a0· ');
+---
+
+<div class="group">
+  <h3>Products</h3>
+  <div class="columns">
+    {products.map((product) => (
+      <article id={`exp-${product.id}`}>
+        <header>
+          <img src={`/images/icons/${product.id}.png`} alt="" width="40" height="40" loading="lazy" />
+          <h4>{product.name}</h4>
+          <p class="role">{product.role}</p>
+          <Dates text={product.dates} />
+          <p class="line">{product.line}</p>
+        </header>
+        <div>
+          <p class="label">One decision</p>
+          <p class="decision">
+            <a href={`/work/${product.id}#${slug(product.decision)}`}>{product.decision} <span class="arrow" aria-hidden="true">→</span></a>
+          </p>
+        </div>
+        <div>
+          <p class="label">{product.heading}</p>
+          <ul>
+            {product.points.map((point) => <li>{point}</li>)}
+          </ul>
+        </div>
+        <div>
+          <p class="label">Built with</p>
+          <p class="tools">{list(product.tools)}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+</div>
+
+<div class="group">
+  <h3>Companies</h3>
+  <div id="exp-htworks">
+    <h4 class="company">HT Works</h4>
+    <p class="role">{htWorks.place}</p>
+    <ol class="columns roles">
+      {htWorks.roles.map(({ title, dates, points }) => (
+        <li>
+          <h5>{title}</h5>
+          <Dates text={dates} />
+          <ul>
+            {points.map((point) => <li>{point}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+    <p class="label">Built with</p>
+    <p class="tools">{list(htWorks.tools)}</p>
+  </div>
+  <div class="columns row" id="exp-suno">
+    <header>
+      <h4>Suno Analytics</h4>
+      <p class="role">Founding Engineer, part-time · Remote</p>
+      <Dates text="Feb 2025 to Feb 2026" />
+    </header>
+    <p class="text">
+      I designed the engine and data layer of a spreadsheet you change by asking in plain words. I&nbsp;also built a system
+      for products, stock and money, linked to QuickBooks.
+    </p>
+    <div>
+      <p class="label">Built with</p>
+      <p class="tools">{list(['React', 'TypeScript', 'PostgreSQL'])}</p>
+    </div>
+  </div>
+</div>
+
+<div class="group">
+  <h3>Freelance design</h3>
+  <div class="columns" id="exp-elitepsd">
+    <header>
+      <h4>ElitePSD</h4>
+      <p class="role">Freelance Designer</p>
+      <Dates text="2016 to now" />
+    </header>
+    <p class="text">Brand and interface design, and esports graphics: match day art, posters and adverts.</p>
+    <div>
+      <p class="label">Tools</p>
+      <p class="tools">{list(['Photoshop', 'Illustrator', 'Figma'])}</p>
+      <p class="links"><a href="/design">See the design work <span class="arrow" aria-hidden="true">→</span></a></p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .group + .group { margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--border); }
+  .row { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--border); }
+  [id] { scroll-margin-top: 24px; }
+
+  /* The same three columns as the page */
+  .columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
+  .columns > * { min-width: 0; padding-right: 24px; }
+  .columns > :last-child { padding-right: 0; }
+
+  h3 { margin-bottom: 20px; font-size: 14px; line-height: 20px; font-weight: 400; color: var(--fg-muted); }
+  h4 { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.015em; }
+  .company { font-size: 24px; line-height: 30px; letter-spacing: -0.02em; }
+  h5 { font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.005em; }
+
+  /* Each part of a product starts level with the same part of its neighbours */
+  article { display: grid; grid-template-rows: subgrid; grid-row: span 4; }
+  img { margin-bottom: 16px; border-radius: 10px; }
+  img[src*='requester'] { outline: 1px solid rgb(16 17 26 / 0.09); outline-offset: -1px; }
+
+  .role { margin-top: 2px; font-size: 15px; line-height: 22px; color: var(--fg-muted); }
+  .columns :global(.dates) { display: block; line-height: 22px; }
+  .line { margin-top: 8px; font-size: 15px; line-height: 22px; }
+  .text { font-size: 15px; line-height: 24px; }
+  .label { margin-top: 20px; font-size: 13px; line-height: 20px; color: var(--fg-muted); }
+  .columns > div > .label:first-child { margin-top: 0; }
+  .decision { margin-top: 2px; font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.005em; text-wrap: balance; }
+  .tools { font-size: 14px; line-height: 22px; }
+
+  ul { margin-top: 4px; }
+  ul li { position: relative; padding-left: 16px; font-size: 15px; line-height: 24px; text-wrap: pretty; }
+  ul li + li { margin-top: 6px; }
+  ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #8e9097;
+  }
+  .roles { margin-top: 28px; }
+  .roles ul { margin-top: 12px; }
+  .roles + .label { margin-top: 24px; }
+
+  .links { margin-top: 8px; font-size: 14px; line-height: 20px; }
+  .links a { display: inline-block; padding-block: 4px; font-weight: 500; }
+
+  @media (max-width: 700px) {
+    .group + .group { margin-top: 48px; padding-top: 24px; }
+    .row { margin-top: 32px; }
+    .columns { grid-template-columns: 1fr; }
+    .columns > * { padding-right: 0; }
+    article { display: block; }
+    article + article { margin-top: 48px; }
+    .roles > li + li { margin-top: 32px; }
+    .text { margin-top: 12px; }
+    .columns > div > .label:first-child { margin-top: 16px; }
+    .decision a { display: block; padding-block: 10px; margin-block: -8px; }
+    .links { margin-top: 4px; }
+    .links a { padding-block: 12px; }
+  }
+</style>

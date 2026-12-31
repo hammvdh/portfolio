@@ -26,13 +26,12 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string(),
-    image: z.string().optional(),
-    images: z.array(z.string()).default([]),
     year: z.number(),
     yearRange: z.string().optional(),
+    yearLabel: z.string().default('Years'),
     category: z.enum(['healthcare', 'saas', 'islamic', 'research', 'design', 'apps']),
     role: z.string(),
-    stack: z.array(z.string()).default([]),
+    /** On the home page, and part of the "Next" round of case studies */
     featured: z.boolean().default(false),
     caseStudy: z.boolean().default(false),
     status: z
@@ -48,13 +47,7 @@ const projects = defineCollection({
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date().optional(),
     order: z.number().optional(),
-    /** Most recent release, shown on the home page Work row */
-    release: z
-      .object({
-        version: z.string(),
-        date: z.coerce.date(),
-      })
-      .optional(),
+    platform: z.string().optional(),
   }),
 });
 

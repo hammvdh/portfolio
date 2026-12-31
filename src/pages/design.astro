@@ -1,0 +1,260 @@
+---
+import Layout from '../layouts/Layout.astro';
+import DesignSet from '../components/DesignSet.astro';
+import TeamSets from '../components/TeamSets.astro';
+import { gfuel, gfuelStream, headers, logoMarks, obeyAlliance, posters, ryg, sceptre, stonted, zeh } from '../data/designWork';
+
+const line = 'Esports, brand and advert graphics, made under my design name, ElitePSD.';
+const groups = [
+  { id: 'match-days', label: 'Match days' },
+  { id: 'headers', label: 'Headers' },
+  { id: 'stream-screens', label: 'Stream screens' },
+  { id: 'posters', label: 'Posters and adverts' },
+  { id: 'logos', label: 'Logos' },
+];
+---
+
+<Layout title="Design work, Hammadh Arquil" description={line}>
+  <div class="container-page">
+    <h1 class="headline">Design work</h1>
+    <p class="lead">{line}</p>
+    <nav class="index" aria-label="On this page">
+      {groups.map(({ id, label }) => <a href={`#${id}`}>{label}</a>)}
+    </nav>
+
+    <section id="match-days">
+      <h2>Victory, four ways</h2>
+      <TeamSets />
+      <div class="after"><DesignSet piece={obeyAlliance} phone="pair" /></div>
+    </section>
+
+    <section id="headers">
+      <h2>A name, eight ways</h2>
+      <div class="two">
+        {headers.map((piece) => <DesignSet piece={piece} shape={3} width={552} />)}
+      </div>
+    </section>
+
+    <section id="stream-screens">
+      <h2>Stream screens</h2>
+      <DesignSet piece={zeh} gap={16} />
+      <div class="two after">
+        <DesignSet piece={stonted} shown={1} width={552} />
+        <DesignSet piece={gfuelStream} shown={1} width={552} />
+      </div>
+    </section>
+
+    <section id="posters">
+      <h2>Posters and adverts</h2>
+      <div class="posters">
+        {posters.map((piece) => <DesignSet piece={piece} shape={2 / 3} width={363} phoneWidth="calc((100vw - 64px) / 3)" />)}
+      </div>
+      <div class="adverts">
+        <DesignSet piece={gfuel} width={253} phoneWidth="calc((100vw - 64px) / 2)" />
+        <DesignSet piece={ryg} layout="stack" gap={8} width={274} phoneWidth="calc((100vw - 64px) / 2)" />
+        <DesignSet piece={sceptre} width={562} />
+      </div>
+    </section>
+
+    <section id="logos">
+      <h2>Logo marks</h2>
+      <DesignSet piece={logoMarks} phone="across" gap={16} />
+    </section>
+  </div>
+
+  <dialog aria-label="Design work, enlarged">
+    <div class="tools">
+      <button type="button" class="button-small" data-zoom>Full size</button>
+      <button type="button" class="button-small" data-close>Close</button>
+    </div>
+    <div class="stage"><img alt="" draggable="false" /></div>
+    <div class="bar">
+      <p class="caption"></p>
+      <p class="count" aria-live="polite"></p>
+      <button type="button" class="step" data-step="-1" aria-label="Previous"><span aria-hidden="true">←</span></button>
+      <button type="button" class="step" data-step="1" aria-label="Next"><span aria-hidden="true">→</span></button>
+    </div>
+  </dialog>
+</Layout>
+
+<style>
+  h1 { padding-top: 56px; }
+  .lead { max-width: none; margin-top: 16px; }
+  .index { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 20px; font-size: 14px; line-height: 28px; }
+  .index a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+  section { margin-top: 112px; scroll-margin-top: 24px; }
+  .index + section { margin-top: 56px; }
+  h2 { font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.015em; }
+  h2 + :global(:not(.teams)) { margin-top: 24px; }
+  #stream-screens h2 + :global(*) { margin-top: 20px; }
+  .after { margin-top: 32px; }
+  /* Further from the team above, so its name is not read as theirs */
+  #match-days .after { margin-top: 48px; }
+
+  .two,
+  .posters,
+  .adverts { display: grid; gap: 16px; }
+  .two { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+  .posters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* One 4:5 poster, two 16:9 adverts with 8px between them, and one 16:9 advert. These widths
+     make all three equally tall on every screen. */
+  .adverts { grid-template-columns: calc(23.077% - 5.74px) minmax(0, 1fr) calc(51.282% - 12.76px); margin-top: 40px; }
+
+  dialog {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: var(--bg);
+    color: var(--fg);
+  }
+  dialog[open] { display: grid; grid-template-rows: 60px minmax(0, 1fr) auto; }
+  .tools { display: flex; justify-content: flex-end; align-items: center; gap: 8px; padding-inline: 24px; }
+  dialog:has(.fits) [data-zoom] { display: none; }
+
+  /* The picture fits here. At full size it is larger than this box, which then scrolls. */
+  .stage { display: grid; padding-inline: 4vw; overflow: hidden; overscroll-behavior: contain; }
+  .stage img { place-self: center; width: auto; max-width: 100%; height: auto; max-height: 100%; min-height: 0; border-radius: 8px; cursor: zoom-in; }
+  .stage.fits img { cursor: default; }
+  .stage.full { padding: 0; overflow: auto; }
+  .stage.full img { max-width: none; max-height: none; margin: auto; border-radius: 0; cursor: zoom-out; }
+
+  .bar { display: flex; align-items: center; gap: 8px; padding: 12px 24px 16px; font-size: 14px; line-height: 20px; }
+  .caption { flex: 1; }
+  .caption :global(.label) { justify-content: flex-start; gap: 12px; }
+  .count { margin-right: 8px; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+  .step { width: 40px; height: 40px; border-radius: 10px; background: var(--tint); font-size: 16px; line-height: 40px; transition: background-color var(--hover); }
+  .step:hover { background: rgb(16 17 26 / 0.1); }
+
+  :global(html:has(dialog[open])) { overflow: hidden; }
+
+  @media (max-width: 700px) {
+    h1 { padding-top: 32px; }
+    .index { gap: 0 20px; }
+    .index a { line-height: 44px; }
+    section { margin-top: 80px; }
+    .index + section { margin-top: 32px; }
+    .two { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+    .posters { gap: 8px; }
+    .posters :global(.label),
+    .posters :global(.label *) { display: block; }
+    .posters :global(.label) { font-size: 12px; line-height: 16px; }
+    /* The poster and the two adverts equally tall, the wide one under them */
+    .adverts { grid-template-columns: calc(47.368% - 4.21px) minmax(0, 1fr); }
+    .adverts > :global(:last-child) { grid-column: 1 / -1; }
+    .stage { padding-inline: 12px; }
+    .bar { flex-wrap: wrap; }
+    .caption { flex-basis: 100%; }
+    .count { flex: 1; }
+    .step { width: 44px; height: 44px; }
+    .tools button { line-height: 44px; }
+  }
+</style>
+
+<script>
+  // A click opens the art large. The buttons and arrow keys walk through every picture, also those of
+  // the teams that are not picked and the stream screens that are not on the page.
+  // "Full size", a click on the picture, or Z shows it in its own size: scroll, drag or use the arrow keys.
+  const dialog = document.querySelector('dialog')!;
+  const stage = dialog.querySelector<HTMLElement>('.stage')!;
+  const picture = stage.querySelector('img')!;
+  const caption = dialog.querySelector('.caption')!;
+  const count = dialog.querySelector('.count')!;
+  const zoomButton = dialog.querySelector('[data-zoom]')!;
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-set] a')];
+  const setOf = (link: HTMLElement) => link.closest<HTMLElement>('[data-set]')!;
+  let current = 0;
+
+  function show(index: number) {
+    current = (index + links.length) % links.length;
+    const link = links[current];
+    stage.classList.remove('full', 'fits');
+    zoomButton.textContent = 'Full size';
+    picture.src = link.href;
+    picture.alt = link.querySelector('img')?.alt ?? link.textContent;
+    caption.replaceChildren(setOf(link).querySelector('.label')!.cloneNode(true));
+    count.textContent = `${current + 1} of ${links.length}`;
+  }
+
+  /** Between "fits the screen" and full size, keeping the chosen point (0 to 1) in the middle */
+  function zoom(x = 0.5, y = 0.5) {
+    if (stage.classList.contains('fits')) return;
+    const full = stage.classList.toggle('full');
+    zoomButton.textContent = full ? 'Fit' : 'Full size';
+    if (!full) return;
+    stage.scrollTo({
+      left: picture.offsetWidth * x - stage.clientWidth / 2,
+      top: picture.offsetHeight * y - stage.clientHeight / 2,
+      behavior: 'instant',
+    });
+  }
+
+  // On a large screen full size may be hardly larger. Then there is nothing to offer.
+  const measure = () => {
+    if (!stage.classList.contains('full')) stage.classList.toggle('fits', picture.naturalWidth < picture.clientWidth * 1.25);
+  };
+  picture.addEventListener('load', measure);
+  addEventListener('resize', measure);
+
+  links.forEach((link, index) =>
+    link.addEventListener('click', (event) => {
+      // Let the browser open a new tab when asked to.
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      show(index);
+      dialog.showModal();
+    })
+  );
+
+  // Drag with a mouse. A finger scrolls by itself.
+  let grab: { x: number; y: number; left: number; top: number } | undefined;
+  let dragged = false;
+  stage.addEventListener('pointerdown', (event) => {
+    dragged = false;
+    if (event.pointerType === 'mouse' && event.button === 0 && stage.classList.contains('full')) {
+      grab = { x: event.clientX, y: event.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+    }
+  });
+  addEventListener('pointermove', (event) => {
+    if (!grab) return;
+    const x = event.clientX - grab.x;
+    const y = event.clientY - grab.y;
+    if (Math.hypot(x, y) > 4) dragged = true;
+    if (dragged) stage.scrollTo({ left: grab.left - x, top: grab.top - y, behavior: 'instant' });
+  });
+  addEventListener('pointerup', () => (grab = undefined));
+
+  dialog.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    const step = target.closest<HTMLElement>('[data-step]');
+    if (step) show(current + Number(step.dataset.step));
+    else if (target === zoomButton) zoom();
+    else if (dragged) dragged = false;
+    else if (target === picture) {
+      const box = picture.getBoundingClientRect();
+      zoom((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
+    } else if (target === dialog || target === stage || target.closest('[data-close]')) dialog.close();
+  });
+  dialog.addEventListener('keydown', (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    if (arrow) {
+      event.preventDefault();
+      if (stage.classList.contains('full')) stage.scrollBy({ left: arrow[0] * 120, top: arrow[1] * 120 });
+      else if (arrow[0]) show(current + arrow[0]);
+    }
+    if (event.key === 'z' || event.key === 'Z') zoom();
+  });
+  dialog.addEventListener('close', () => {
+    picture.removeAttribute('src');
+    // Back to the picture shown last: its team is picked again, or its set stands in for it.
+    const link = links[current];
+    const set = setOf(link);
+    const team = document.querySelector<HTMLInputElement>(`input[name="team"][value="${set.id}"]`);
+    if (team) team.checked = true;
+    (link.hidden ? set.querySelector('a')! : link).focus();
+  });
+</script>

@@ -1,243 +1,93 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import { projectFileName } from '../../data/projectFiles';
+import { host } from '../../lib/host';
 
 export async function getStaticPaths() {
-  const all = await getCollection('projects', ({ data }) => data.caseStudy);
-  return all.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  const all = (await getCollection('projects', ({ data }) => data.caseStudy)).sort(
+    (a, b) => (a.data.order ?? 99) - (b.data.order ?? 99)
+  );
+  // "Next" goes round the products on the home page. The older student projects lead into that round.
+  const main = all.filter(({ data }) => data.featured);
+  return all.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry, next: main[(main.indexOf(entry) + 1) % main.length] },
+  }));
 }
 
 interface Props {
   entry: CollectionEntry<'projects'>;
+  next: CollectionEntry<'projects'>;
 }
 
-const { entry } = Astro.props;
+const { entry, next } = Astro.props;
 const { Content } = await render(entry);
-const data = entry.data;
-
-// Build prev/next case-study navigation by publishedAt date
-const all = (await getCollection('projects', ({ data }) => data.caseStudy)).sort(
-  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf()
-);
-const idx = all.findIndex((e) => e.id === entry.id);
-const next = all[(idx + 1) % all.length];
-
-const categoryLabels: Record<string, string> = {
-  healthcare: 'Healthcare',
-  saas: 'SaaS',
-  islamic: 'Islamic',
-  research: 'Research',
-  design: 'Design',
-  apps: 'Mac app',
-};
-const statusLabels: Record<string, string> = {
-  live: 'Live',
-  building: 'Building',
-  archived: 'Archived',
-  thesis: 'Thesis',
-};
+const { title, summary, role, year, yearRange, yearLabel, platform, links, featured } = entry.data;
 ---
 
-<Layout
-  title={`${data.title} — Hammadh Arquil`}
-  description={data.summary}
-  image={data.image}
-  type="article"
-  publishedDate={data.publishedAt}
-  updatedDate={data.updatedAt}
-  file={`work/${projectFileName(entry.id)}`}
->
-  <article class="case-study">
-    <header class="container-page case-head">
-      <p class="ws-cmd">open work/{projectFileName(entry.id)}</p>
+<Layout title={`${title}, a case study by Hammadh Arquil`} description={summary} type="article">
+  <article class="container-page">
+    <header>
+      {featured && <img src={`/images/icons/${entry.id}.png`} alt="" width="48" height="48" />}
+      <h1 class="headline">{title}</h1>
+      <p class="lead">{summary}</p>
 
-      <p class="meta-row">
-        <span>{data.yearRange ?? data.year}</span>
-        <span aria-hidden="true">·</span>
-        <span>{categoryLabels[data.category] ?? data.category}</span>
-        <span aria-hidden="true">·</span>
-        <span class="status">{statusLabels[data.status]}</span>
-      </p>
-
-      <h1>{data.title}</h1>
-      <p class="summary">{data.summary}</p>
-
-      {data.image && (
-        <figure class="hero-image">
-          <img src={data.image} alt={data.title} loading="eager" decoding="async" />
-        </figure>
-      )}
-
-      <dl class="meta-grid">
-        <div>
-          <dt>Role</dt>
-          <dd>{data.role}</dd>
-        </div>
-        {data.stack.length > 0 && (
-          <div>
-            <dt>Stack</dt>
-            <dd>{data.stack.join(' · ')}</dd>
-          </div>
-        )}
-        {data.yearRange && (
-          <div>
-            <dt>Timeline</dt>
-            <dd>{data.yearRange}</dd>
-          </div>
-        )}
-        {(data.links.live || data.links.repo || data.links.external) && (
-          <div>
-            <dt>Links</dt>
-            <dd class="meta-links">
-              {data.links.live && (
-                <a href={data.links.live} target="_blank" rel="noopener noreferrer">Live ↗</a>
-              )}
-              {data.links.repo && (
-                <a href={data.links.repo} target="_blank" rel="noopener noreferrer">Repo ↗</a>
-              )}
-              {data.links.external && (
-                <a href={data.links.external} target="_blank" rel="noopener noreferrer">External ↗</a>
-              )}
-            </dd>
-          </div>
-        )}
+      <dl>
+        <div><dt>Role</dt><dd>{role}</dd></div>
+        <div><dt>{yearLabel}</dt><dd>{yearRange ?? year}</dd></div>
+        {platform && <div><dt>Platform</dt><dd>{platform}</dd></div>}
+        {links.live && <div><dt>Visit</dt><dd><a href={links.live}>{host(links.live)} <span class="arrow out" aria-hidden="true">↗</span></a></dd></div>}
+        {links.repo && <div><dt>Code</dt><dd><a href={links.repo}>{host(links.repo)} <span class="arrow out" aria-hidden="true">↗</span></a></dd></div>}
       </dl>
     </header>
 
-    <div class="container-page prose body">
+    <div class="story">
       <Content />
     </div>
 
-    {next && next.id !== entry.id && (
-      <nav class="container-page case-foot" aria-label="Next case study">
-        <a href={`/work/${next.id}`} class="next-link" data-astro-prefetch>
-          <span class="caption">Next case study</span>
-          <span class="next-title">{next.data.title} →</span>
-        </a>
-      </nav>
-    )}
+    <p class="next">
+      <a href={`/work/${next.id}`}>Next: {next.data.title} <span class="arrow" aria-hidden="true">→</span></a>
+    </p>
   </article>
 </Layout>
 
 <style>
-  .case-study {
-    padding-top: 2rem;
-    padding-bottom: 4rem;
-  }
-  @media (min-width: 640px) {
-    .case-study { padding-top: 3rem; }
-  }
+  header { padding-top: 64px; }
+  header img { margin-bottom: 24px; border-radius: 12px; }
+  header img[src*='requester'] { outline: 1px solid rgb(16 17 26 / 0.09); outline-offset: -1px; }
+  .lead { margin-top: 16px; }
 
-  .case-head { margin-bottom: 2.5rem; }
-
-
-  .meta-row {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--fg-subtle);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.4rem;
-    margin: 0 0 0.85rem;
+  dl {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: 24px;
+    margin-top: 48px;
+    padding-block: 16px;
+    border-block: 1px solid var(--border);
   }
-  .meta-row .status { color: var(--accent); }
+  dl > :is(:first-child, :last-child) { grid-column: span 2; }
+  dt { font-size: 13px; line-height: 20px; color: var(--fg-muted); }
+  dd { font-size: 15px; line-height: 22px; font-weight: 500; }
 
-  .case-head h1 {
-    font-family: var(--font-display);
-    font-size: clamp(2.25rem, 7vw, 3.5rem);
-    font-weight: 600;
-    line-height: var(--leading-display);
-    letter-spacing: -0.025em;
-    color: var(--fg);
-    margin: 0;
-  }
-  .summary {
-    color: var(--fg-muted);
-    font-size: 1.1rem;
-    line-height: var(--leading-loose);
-    margin: 1rem 0 2rem;
-  }
-
-  .hero-image {
-    margin: 0 0 2rem;
-    border-radius: 12px;
-    overflow: hidden;
-    aspect-ratio: 16 / 10;
-    background: var(--bg-elevated);
-  }
-  .hero-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .meta-grid {
+  .story { margin-top: 48px; }
+  .story :global(.pair) {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1.25rem;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    padding: 1.25rem 0;
-    margin: 0 0 0.5rem;
+    gap: 24px;
+    align-items: start;
   }
-  @media (min-width: 640px) {
-    .meta-grid { grid-template-columns: repeat(4, 1fr); }
-  }
-  .meta-grid dt {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--fg-subtle);
-    margin-bottom: 0.25rem;
-  }
-  .meta-grid dd {
-    font-size: 0.85rem;
-    color: var(--fg);
-    margin: 0;
-    line-height: var(--leading-body);
-  }
-  .meta-links {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-  .meta-links a {
-    color: var(--fg-muted);
-    transition: color var(--duration-fast) ease;
-  }
-  .meta-links a:hover { color: var(--accent); }
 
-  .body { margin-top: 2rem; }
+  /* Under the text of the last part, which starts at the second of three columns */
+  .next { margin: 64px 0 0 calc(100% / 3 + 8px); font-size: 15px; font-weight: 500; }
 
-  .case-foot {
-    margin-top: 4rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--border);
-  }
-  .next-link {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    color: var(--fg);
-    transition: color var(--duration-fast) ease;
-  }
-  .next-link:hover { color: var(--accent); }
-  .next-link .caption {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--fg-subtle);
-  }
-  .next-link .next-title {
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
+  @media (max-width: 700px) {
+    header { padding-top: 48px; }
+    dl { grid-template-columns: 1fr 1fr; gap: 16px; }
+    dl > :first-child { grid-column: 1 / -1; }
+    dl > :last-child { grid-column: auto; }
+    .story :global(.pair) { grid-template-columns: 1fr; }
+    .next { margin-left: 0; }
+    /* 44 px touch targets, same place */
+    :is(dd, .next) a { padding-block: 13px; }
   }
 </style>

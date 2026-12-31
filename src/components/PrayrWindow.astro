@@ -1,0 +1,45 @@
+---
+// Prayr on the home page: the web app in a window, and the phone in front of its lower right corner.
+// The buttons under them choose a screen of both. Phones get the phone alone, so that it can be read.
+import { Image } from 'astro:assets';
+import Choices from './Choices.astro';
+import Stage from './Stage.astro';
+import { prayrViews } from '../data/prayrViews';
+---
+
+<div class="choice">
+  <!-- The app's own accent-line blue -->
+  <Stage href="/work/prayr" label="Prayr case study" ground="#bccdda">
+    <div class="views" style="view-transition-name: win-prayr">
+      {prayrViews.map(({ id, alt, phoneAlt, web, phone }) => (
+        <div class="view" data-view={id}>
+          <Image class="web" src={web} alt={alt} widths={[792, 1584]} sizes="(max-width: 1168px) 64vw, 792px" quality={88} />
+          <Image class="phone" src={phone} alt={phoneAlt} widths={[228, 456, 690]} sizes="(max-width: 700px) 260px, (max-width: 1168px) 19vw, 228px" quality={88} />
+        </div>
+      ))}
+    </div>
+  </Stage>
+  <div class="under">
+    <Choices
+      legend="What to show in Prayr"
+      name="prayr-view"
+      options={prayrViews.map(({ id, label }) => ({ value: id, label }))}
+    />
+  </div>
+</div>
+
+<style>
+  .view { position: relative; padding-bottom: 2.5cqw; }
+  img { display: block; height: auto; box-shadow: var(--stand-shadow); }
+  .web { width: 78.6%; border-radius: 1.575cqw; }
+  /* It covers only the empty margin of the page behind it */
+  .phone { position: absolute; right: 0; bottom: 0; width: 22.6%; border: 0.4cqw solid #151d25; border-radius: 3.2cqw; }
+  .under { margin-top: 8px; }
+
+  @media (max-width: 700px) {
+    .view { padding: 0; }
+    .web { display: none; }
+    .phone { position: static; width: min(100%, 260px); margin-inline: auto; border-width: 4px; border-radius: 38px; }
+    .under { margin-top: 2px; }
+  }
+</style>

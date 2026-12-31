@@ -1,0 +1,87 @@
+---
+// One piece on /design: its art on rows that end on the same line, and its name.
+import Art from './Art.astro';
+import PieceLabel from './PieceLabel.astro';
+import { describe, type DesignPiece } from '../data/designWork';
+
+interface Props {
+  piece: DesignPiece;
+  /** row: side by side, one height. stack: under each other. lead: the first one large, the rest in a row under its name. */
+  layout?: 'row' | 'stack' | 'lead';
+  /** On a phone. stack: one per row. across: still side by side. pair: two side by side, then one large. */
+  phone?: 'stack' | 'across' | 'pair';
+  /** How many of its pictures stand on the page. The viewer shows the others too. */
+  shown?: number;
+  /** One shape for its pictures (with lead: for the large one), as width by height */
+  shape?: number;
+  /** Width of the whole set on desktop, and on a phone */
+  width?: number;
+  phoneWidth?: string;
+  /** Space between its pictures */
+  gap?: number;
+  eager?: boolean;
+}
+const {
+  piece,
+  layout = 'row',
+  phone = 'stack',
+  shown = piece.art.length,
+  shape,
+  width = 1120,
+  phoneWidth = 'calc(100vw - 48px)',
+  gap = 12,
+  eager = false,
+} = Astro.props;
+
+const onPage = piece.art.slice(0, shown);
+const lead = layout === 'lead' ? onPage[0] : undefined;
+const others = lead ? onPage.slice(1) : onPage;
+const othersShape = lead ? undefined : shape;
+
+const ratios = others.map(({ image }) => othersShape ?? image.width / image.height);
+const rowWidth = width - gap * (ratios.length - 1);
+const ratioSum = ratios.reduce((sum, ratio) => sum + ratio, 0);
+const artWidth = (i: number) => (layout === 'stack' ? width : (rowWidth * ratios[i]) / ratioSum);
+const artPhoneWidth = (i: number) => {
+  if (phone === 'across') return `calc((${phoneWidth} - ${8 * (others.length - 1)}px) / ${others.length})`;
+  if (phone === 'pair' && i < 2) return `calc((${phoneWidth} - ${gap}px) / 2)`;
+  return phoneWidth;
+};
+---
+
+<div id={piece.id} class="set" role="group" aria-label={piece.name} data-set>
+  {lead && <Art piece={piece} art={lead} href={lead.image.src} width={width} phoneWidth={phoneWidth} shape={shape} eager={eager} />}
+  {lead && <p class="name"><PieceLabel piece={piece} /></p>}
+  <div class:list={['art', layout === 'stack' ? 'column' : 'row', `phone-${phone}`]} style={`--gap: ${gap}px`}>
+    {others.map((art, i) => (
+      <div style={`--ratio: ${ratios[i]}`}>
+        <Art piece={piece} art={art} href={art.image.src} width={artWidth(i)} phoneWidth={artPhoneWidth(i)} shape={othersShape} eager={eager && !lead} />
+      </div>
+    ))}
+  </div>
+  {!lead && <p class="name"><PieceLabel piece={piece} /></p>}
+  {/* Not on the page, but the viewer walks through these too */}
+  {piece.art.slice(shown).map((art) => <a href={art.image.src} hidden>{describe(piece, art)}</a>)}
+</div>
+
+<style>
+  .set { min-width: 0; scroll-margin-top: 24px; }
+  .name { margin-top: 8px; font-size: 14px; line-height: 20px; }
+  .name + .art { margin-top: 12px; }
+  .set:has(a:hover) .name :global(b) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+  .art { display: grid; gap: var(--gap); align-items: start; }
+  .row { display: flex; }
+  /* Shares of the width by shape, so every picture on a row is equally tall. Times 100, because shares
+     that add up to less than 1 (one tall picture) would leave part of the row empty. */
+  .row > div { flex: calc(var(--ratio) * 100) 1 0; min-width: 0; }
+
+  @media (max-width: 700px) {
+    .phone-stack { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .phone-across { gap: 8px; }
+    .phone-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .phone-pair > :nth-child(3) { grid-column: 1 / -1; }
+    /* The year goes under the words where there is no room beside them */
+    .name :global(.label) { flex-wrap: wrap; gap: 0 12px; }
+  }
+</style>

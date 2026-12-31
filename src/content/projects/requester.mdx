@@ -1,81 +1,115 @@
 ---
 title: 'Requester'
-summary: 'The system of record for requests and approvals — a multi-tenant AI SaaS built solo, live and taking users.'
-image: '/images/projects/requester.png'
+summary: 'Requests and approvals for teams. Someone asks, the right person decides, and the record shows who said yes and when.'
 year: 2025
-yearRange: '2025 – Present'
+yearRange: '2025 to now'
+platform: 'Web'
 category: 'saas'
-role: 'Founder & solo engineer'
-stack: ['Next.js', 'Supabase', 'Postgres RLS', 'Cloudflare R2', 'Python', 'Azure', 'Microsoft Foundry', 'Polar', 'Vercel']
+role: 'Founder, design and engineering'
 featured: true
 caseStudy: true
 status: 'live'
 links:
   live: 'https://www.getrequester.com'
 publishedAt: 2025-01-15
-updatedAt: 2026-09-03
-order: 1
-release:
-  version: 'v0.17.0'
-  date: 2026-07-17
+updatedAt: 2026-12-31
+order: 2
 ---
 
-## Context
+import Part from '../../components/Part.astro';
+import Shot from '../../components/Shot.astro';
+import request from '../../assets/work/requester-request.webp';
+import requestPhone from '../../assets/work/requester-request-phone.webp';
+import guest from '../../assets/work/requester-guest.webp';
+import guestPhone from '../../assets/work/requester-guest-phone.webp';
+import assistants from '../../assets/work/requester-assistants.webp';
+import assistantsPhone from '../../assets/work/requester-assistants-phone.webp';
+import pricing from '../../assets/work/requester-pricing.webp';
+import pricingPhone from '../../assets/work/requester-pricing-phone.webp';
+import builder from '../../assets/work/requester-builder.webp';
+import builderPhone from '../../assets/work/requester-builder-phone.webp';
+import oldEmail from '../../assets/work/requester-email-old-phone.webp';
+import email from '../../assets/work/requester-email-phone.webp';
 
-Every team I've worked at has the same broken pattern: requests live in seven places. PTO in HR, hardware in IT, budget in Slack DMs, expense in a forwarded email chain. When a manager has to approve fifteen things a week, the friction is the loss — not the decision itself.
+<Shot id="R1" still={request} phoneStill={requestPhone} eager alt="A request in Requester: two monitors for a new designer, $640, with buttons to approve, reject or ask for changes." caption="A $640 request for two monitors, waiting for an approver." transition="win-requester" />
 
-Three failures show up over and over. The request nobody can find, buried under two hundred messages in a group chat. The approval with no paper trail, where three months later nobody can say who greenlit the vendor contract or on what basis. And the follow-up that shouldn't be your job — chasing your own manager for a decision you can't see the status of.
+<Part title="The problem">
 
-Chat tools were built for conversation, not for decisions that need a record attached. Requester is the answer to "what if all of those went through one inbox, with AI shaping the workflow per request?" I build it solo, owning everything from schema to pricing page. It shipped under the name *Requset* and was renamed to **Requester** — the old domain redirects.
+Teams ask for things in too many places. Leave goes to an HR tool, hardware to IT, budget to a direct message, expenses to a forwarded email.
 
-## Shipping timeline
+Then a request gets buried. Months later nobody can say who approved a vendor contract, or why. And the person waiting has to chase their own manager.
 
-The first foundations landed **31 Oct 2025**. Twenty releases later, the product is at **v0.17.0** (17 Jul 2026) and live on a free plan with no card required.
+</Part>
 
-- **v0.1–v0.3** (Nov 2025 – Jan 2026) — requests, templates, auth, then the workflow builder and dashboards.
-- **v0.7–v0.9** (Feb 2026) — the major AI and automation push, usage tracking, custom requests with real-time updates, then the audit trail, search, and exports.
-- **v0.10–v0.12** (Mar 2026) — plans, limits, and billing you can trust; storage that scales per seat; analytics and team controls.
-- **v0.13–v0.14** (Apr 2026) — streaming AI generation, workflow actions, integrations, and audit polish.
-- **v0.15–v0.17** (May – Jul 2026) — two-step activation and a Learn hub, the tactical Overview with approve-from-email, then workspace governance, out-of-office delegation, and custom request statuses.
+<Part kicker="Decision 1" title="Approve from the email">
 
-## What I built
+Approving a laptop should not need a password.
 
-**Intake.** Twenty-seven field types — currency, signature, attachments, ratings, data grids, member pickers — with conditional logic, and six ways a request can arrive: the app, an AI draft, a tokenized public link, inbound email, the API, or a chat integration. The person who will never change how they ask still ends up in the same queue.
+The email shows the amount and the main answers, with buttons to approve or reject without signing in. People outside the company can decide the same way, with no account.
 
-**Approvals.** Any, all, or N-of-M quorum. Decided in the app, from a signed one-click email link without signing in, or by an outside guest who has no account and consumes no seat. Out-of-office delegation routes to a backup reviewer automatically.
+That link is a key, so I kept it narrow. The button opens a page that shows the files, and you confirm there. The link works once, expires after 7 days, and stops working if you are no longer allowed to decide. If a workspace requires two-factor sign-in, its members must sign in. The cost: the link acts as you, so the email is not safe to forward.
 
-**Workflow engine.** A visual canvas with nine node types — approvals, conditional branches, delays, emails, webhooks, status changes — plus SLA windows, auto-reminders on stall, and escalation to admins. Custom request statuses let a workspace model lifecycle stages the defaults don't cover.
+<Shot id="R2" still={guest} phoneStill={guestPhone} alt="The page a guest approver sees: a contract check for $3,600, its answers, Approve chosen, and a button to confirm." caption="What a guest sees after pressing Approve in the email. No sign-in." />
 
-**AI, natively.** Not a chat box in the corner. It drafts the request, generates the form *and* the workflow from one plain-English sentence, suggests approvers with visible reasoning, summarizes each submission for the reviewer, chases the stalled ones, and writes the decision record at the end.
+</Part>
 
-**Governance.** An append-only history per request — submissions, routing, decisions, comments, reassignments — timestamped and attributed to the person or agent who acted. Three roles (Owner, Admin, Member), restricted teams, and a full workspace export as one JSON file.
+<Part kicker="Decision 2" title="AI decides only where you allow it">
 
-## How it works
+Rex, the built-in assistant, drafts the request, builds a form from a sentence and sums things up for the approver. It does not approve.
 
-**Multi-tenancy is enforced by the database, not the app.** Every table holding workspace data is behind Postgres row-level security on Supabase: queries run as the signed-in member and can only return rows from workspaces they belong to. Application bugs can't leak across tenants because the application isn't the thing doing the isolating.
+You can also connect your own AI assistant. It can decide for you only on forms where an admin has set a rule, such as a cost up to $1,500, and only inside limits you set. Otherwise it can only suggest. The record shows when an assistant acted, and for whom.
 
-**Generated workflows are validated, not trusted.** The LLM proposes a form definition and a routing graph; the output streams to the client while a deterministic post-processor checks it — schema validation on the form, then a graph pass for cycles and orphan branches — before anything is saved. The user gets a previewable diagram and full edit rights. Nothing is locked to the generator.
+The cost is setup. Until both are in place, every decision waits for you.
 
-**The assistant reads the workspace.** *Rex* reaches the real objects through roughly twenty scoped tools — pending approvals, request details and activity, comments, templates and their fields, workflows, teams, members, usage — all bounded by the caller's existing permissions. Five agent archetypes sit on top: steward (chases stalled reviews), reviewer copilot, intake, workflow step, and coordinator. Each is activated per workspace under an explicit mandate and autonomy setting, and every run emits audit events. The rule the layer is built on: **it drafts, summarizes, suggests, and chases — people decide**, and the log records which was which.
+<Shot id="R4" still={assistants} phoneStill={assistantsPhone} alt="The setting “Assistants may decide” is on, only when the estimated cost is at most 1,500 US dollars." caption="The rule an admin sets before an assistant can decide." />
 
-**The AI layer is provider-neutral.** Azure OpenAI, OpenAI, Anthropic, and Google sit behind one model catalog with per-tier routing, so swapping providers doesn't touch product code. Workspaces can bring their own key — encrypted at rest, shown once — and their usage stops being metered by me at all. The Python AI services run on Azure with inference through Microsoft Foundry; the Next.js app runs on Vercel; attachments live in Cloudflare R2.
+</Part>
 
-**Integrations are guarded.** Outbound event webhooks are HMAC-SHA256 signed with a timestamp so receivers can verify origin and reject replays, and integration URLs are validated against private-network targets.
+<Part kicker="Decision 3" title="Only approvers pay">
 
-## The pricing decision
+The obvious price is per user. But most people in a company only ask. Charge for each of them and a team would ration logins, and requests would drift back to the group chat.
 
-The hard call was who pays. Approval software traditionally charges per user, which means the cost scales with the people *asking* — so companies ration access, and the requests go back to the group chat. Requester inverts it: **submitters are free, unlimited, forever, on every plan**, and you pay per approver seat. Free gives three approver seats, 50 requests a month, and multi-step approvals with conditional logic included rather than gated. Pro is $12/approver/mo, Business $25.
+So you pay for the people who approve. Asking is free on every plan. The Free plan covers three approvers and 50 requests a month.
 
-AI is metered in weighted credits — chat costs less than generating a full form and workflow, summaries sit in between — pooled across the workspace so one heavy user can't starve everyone else, and billing separates three payers: user-triggered, workspace automation, and vendor-paid onboarding. Past the pool, paid workspaces degrade to a faster, cheaper model at no charge instead of hitting a wall. An approval should never block on a meter.
+The cost: the bill no longer grows with the number of people asking, so plans have monthly limits.
 
-## Outcome
+<Shot id="R6" still={pricing} phoneStill={pricingPhone} alt="The pricing page, with the example and a table of the plans. People who only ask are unlimited on every plan." caption="Five approvers and 40 people asking: $60 a month on Pro, paid monthly." />
 
-Live and taking users on the free plan, with the full approval lifecycle available before anyone pays. No SOC 2 certification today — the security page documents the actual controls instead of gesturing at a badge, and the one-file export exists so a buyer can verify the no-lock-in claim themselves.
+</Part>
 
-## Reflection
+<Part quiet title="What I changed my mind about">
 
-The instinct I'd keep is building wide on purpose. Approvals fail at the edges — the one field nobody collected, the approver on leave, the outside vendor with no login — so breadth *is* the product, and every one of those edges became a shipped surface rather than a backlog item.
+### The workflow builder
 
-The instinct I'd correct is how long I spent on generation before intake. The AI that builds a workflow from a sentence is the demo, but the thing that decides adoption is whether the person who has always asked in Slack can still ask in Slack. Email intake, public links, and chat decisions should have come earlier than they did.
+It used to run sideways. I turned it to run top to bottom, so big workflows stay readable, with branches side by side.
 
-→ [getrequester.com](https://www.getrequester.com)
+<Shot id="R3" still={builder} phoneStill={builderPhone} alt="The workflow builder. A menu of steps is open on the path for amounts over $5,000." caption="The menu for adding a step, open on the path for amounts over $5,000." />
+
+### The approval email
+
+It led with a generic line, the form's name and a number. You could not tell what you were approving. Now it leads with the request and its key answers.
+
+<div class="pair">
+  <Shot id="R7" still={oldEmail} alt="The old approval email on a phone, dark. It says Purchase Request, number 531, from Nina Patel, with buttons to approve or reject. The monitors and the $640 are not in it." caption="Before: the form’s name and a number, none of the answers." />
+  <Shot id="R8" still={email} alt="The approval email on a phone: two monitors for a new designer, the main answers, $640, and buttons to approve or reject." caption="Today: the request first, then its key answers." />
+</div>
+
+</Part>
+
+<Part title="How it is built">
+
+A Next.js app on Cloudflare, with a Python service for the AI. Postgres on Supabase, where row-level security (rules inside the database) limits members to their own workspaces. Files sit in Cloudflare R2, and payments run through Polar.
+
+Every workflow is checked when saved, so a broken one can't go live, including one Rex drafted.
+
+With 44,000 test requests on my own machine, I cut the time to fetch the request list from 2.2 seconds to 70 milliseconds.
+
+</Part>
+
+<Part title="Where it stands">
+
+Live at getrequester.com, with a free plan.
+
+What I would do differently: put more time into how a request gets in. Turning a sentence into a workflow makes a good demo, but easy asking is what gets a team to use it.
+
+</Part>

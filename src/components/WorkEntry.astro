@@ -1,0 +1,64 @@
+---
+// One product on the home page: icon, name and links, then its pictures (slot).
+import { host } from '../lib/host';
+
+interface Props {
+  slug: string;
+  name: string;
+  /** What it is, in a few words */
+  line: string;
+  /** Address of the product itself */
+  site: string;
+}
+const { slug, name, line, site } = Astro.props;
+---
+
+<article aria-labelledby={slug}>
+  <header>
+    <img src={`/images/icons/${slug}.png`} alt="" width="40" height="40" />
+    <div>
+      <h2 id={slug}>{name}</h2>
+      <p>{line}</p>
+    </div>
+  </header>
+  <p class="links">
+    <a class="site" href={site}>{host(site)} <span class="arrow out" aria-hidden="true">↗</span></a>
+    <a class="study" href={`/work/${slug}`}>Case study<span class="sr-only">, {name}</span> <span class="arrow" aria-hidden="true">→</span></a>
+  </p>
+  <div class="media"><slot /></div>
+</article>
+
+<style>
+  article { display: grid; grid-template-columns: 1fr auto; gap: 16px 24px; }
+  article + article { margin-top: 96px; }
+
+  header { display: flex; align-items: center; gap: 12px; }
+  img { border-radius: 10px; }
+  /* Its tile is white on a white page */
+  img[src*='requester'] { outline: 1px solid rgb(16 17 26 / 0.09); outline-offset: -1px; }
+  h2 { font-size: 16px; line-height: 20px; font-weight: 600; }
+  header p { font-size: 15px; line-height: 20px; color: var(--fg-muted); }
+
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-size: 14px;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+  .links a { padding-block: 4px; }
+  .site { color: var(--fg-muted); transition: color var(--hover); }
+  .site:hover { color: var(--fg); }
+  .study { font-weight: 500; }
+
+  .media { grid-column: 1 / -1; min-width: 0; container-type: inline-size; }
+
+  @media (max-width: 700px) {
+    article { display: flex; flex-direction: column; }
+    article + article { margin-top: 64px; }
+    .links { order: 1; margin-top: -8px; }
+    /* 44 px touch targets, same place */
+    .links a { margin-block: -8px; padding-block: 12px; }
+  }
+</style>

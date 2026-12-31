@@ -1,342 +1,217 @@
 @import "tailwindcss";
-/* Self-hosted fonts (@fontsource) */
+/* Self-hosted font (@fontsource) */
 @import "@fontsource-variable/geist";
-@import "@fontsource-variable/geist-mono";
-@import "@fontsource/instrument-serif/400-italic.css";
-@import "@fontsource/caveat/400.css";
 
-/* ── Theming variant ─────────────────────────────────────────────────────── */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-
-/* ── Design tokens ───────────────────────────────────────────────────────── */
+/* ── Design tokens ─────────────────────────────────────────────────────────
+   One light ground, ink text and links, cobalt for focus rings only, one typeface. */
 :root {
-  /* Primitive neutrals — perceptually-spaced cool greys */
-  --neutral-0:    #ffffff;
-  --neutral-50:   #f5f5f7;
-  --neutral-100:  #e5e5ea;
-  --neutral-200:  #c7c7cc;
-  --neutral-300:  #a4a4ab;
-  --neutral-400:  #7d7d83;
-  --neutral-500:  #5e5e64;
-  --neutral-600:  #3f3f44;
-  --neutral-700:  #28282d;
-  --neutral-800:  #18181c;
-  --neutral-900:  #0e0e12;
-  --neutral-1000: #08080b;
+  color-scheme: light;
 
-  /* Accent (calibrated for WCAG AA on each theme's bg) */
-  --accent-dark-mode:  #c4e069;
-  --accent-light-mode: #5a8a1a;
-  --accent-fg:         #1b2305;
+  --bg:           #fbfbfa;
+  --bg-elevated:  #f0f0ed;
+  --fg:           #16171a;
+  --fg-muted:     #5c5f66;
+  --fg-subtle:    #5c5f66;
+  --border:       #e8e8e4;
+  --border-hover: #d4d4cf;
+  --accent:       #2350e0;
+  --tint:         rgb(16 17 26 / 0.06);
 
-  /* Widths */
-  --max-page:   60rem;  /* 960px */
-  --max-prose:  45rem;  /* 720px */
-  --max-narrow: 35rem;  /* 560px */
+  --page: 1120px; /* pictures */
+  --text: 640px;  /* reading width, same left edge */
 
-  /* Spacing rhythm */
-  --gap-section-mobile:  4rem;
-  --gap-section-desktop: 6rem;
-  --gap-block-mobile:    1.5rem;
-  --gap-block-desktop:   2rem;
-  --gap-item:            1rem;
-  --gap-tight:           0.5rem;
+  --hover: 200ms ease-out;
+  --lift: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* Type rhythm */
-  --leading-display: 1.05;
+  --window-shadow: 0 0 0 1px rgb(16 17 26 / 0.09), 0 1px 2px rgb(16 17 26 / 0.04),
+    0 12px 28px -18px rgb(16 17 26 / 0.18);
+  /* A picture that stands on a coloured frame */
+  --stand-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -24px rgb(0 0 0 / 0.4);
+
+  /* Used by the older pages (blog, uses) */
+  --leading-display: 1.1;
   --leading-heading: 1.2;
   --leading-body:    1.6;
   --leading-loose:   1.75;
-
-  /* Container padding */
-  --container-px-mobile:  1rem;
-  --container-px-desktop: 1.5rem;
-
-  /* Easing & duration */
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-fast:   150ms;
-  --duration-normal: 250ms;
-  --duration-slow:   400ms;
+  --max-prose:       var(--text);
+  --duration-fast:   200ms;
+  --duration-normal: 200ms;
 }
 
-/* Page tokens (used by /now, /blog, case studies…) match the workspace palette in workspace.css. */
-[data-theme="light"] {
-  --bg:           #f7f7f5;
-  --bg-elevated:  #ffffff;
-  --fg:           #16171a;
-  --fg-muted:     #45484f;
-  --fg-subtle:    #686b73;
-  --border:       #e0e0db;
-  --border-hover: #cdcdc6;
-  --accent:       #4d7c0f;
-  color-scheme: light;
-}
-
-[data-theme="dark"] {
-  --bg:           #0a0b0d;
-  --bg-elevated:  #15161b;
-  --fg:           #e8e9ec;
-  --fg-muted:     #a3a7b0;
-  --fg-subtle:    #80848e;
-  --border:       #1f2127;
-  --border-hover: #2a2c33;
-  --accent:       var(--accent-dark-mode);
-  color-scheme: dark;
-}
-
-/* ── Tailwind v4 theme bindings ─────────────────────────────────────────── */
 @theme {
-  --font-sans: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    Roboto, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --font-display: 'Geist Variable', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: 'Instrument Serif', Georgia, serif;
-  --font-hand: 'Caveat', cursive;
-
-  --color-bg: var(--bg);
-  --color-bg-elevated: var(--bg-elevated);
-  --color-fg: var(--fg);
-  --color-fg-muted: var(--fg-muted);
-  --color-fg-subtle: var(--fg-subtle);
-  --color-border: var(--border);
-  --color-border-hover: var(--border-hover);
-  --color-accent: var(--accent);
-  --color-accent-fg: var(--accent-fg);
-
-  --container-page: var(--max-page);
-  --container-prose: var(--max-prose);
-  --container-narrow: var(--max-narrow);
+  --font-sans: 'Geist Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-sans);
+  /* Labels on the older pages ask for mono; the site has one typeface. Real code uses --font-code. */
+  --font-mono: var(--font-sans);
+  --font-code: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
 /* ── Base ────────────────────────────────────────────────────────────────── */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-}
-
-html,
-body {
-  min-height: 100vh;
+  scroll-behavior: smooth;
 }
 
 body {
   margin: 0;
-  background-color: var(--bg);
+  background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
-  font-weight: 400;
-  line-height: var(--leading-body);
-  transition: background-color var(--duration-normal) ease,
-              color var(--duration-normal) ease;
+  font-size: 17px;
+  line-height: 28px;
 }
 
+p, dd, figcaption { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+
 ::selection {
-  background: var(--accent);
-  color: var(--accent-fg);
+  background: rgb(16 17 26 / 0.14);
 }
 
 a {
   color: inherit;
   text-decoration: none;
+  border-radius: 4px;
 }
 
 button {
-  background: none;
-  border: none;
   padding: 0;
-  font: inherit;
+  border: none;
+  background: none;
   color: inherit;
-  cursor: pointer;
-}
-
-a,
-button,
-.link {
+  font: inherit;
   cursor: pointer;
 }
 
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-:focus:not(:focus-visible) {
-  outline: none;
+  outline-offset: 3px;
 }
 
-/* Skip link */
 .skip-to-content {
   position: absolute;
-  left: 0.5rem;
-  top: 0.5rem;
+  left: 8px;
+  top: 8px;
   z-index: 100;
-  padding: 0.5rem 0.75rem;
-  background: var(--bg-elevated);
-  color: var(--fg);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  transform: translateY(-150%);
-  transition: transform var(--duration-fast) ease;
+  padding: 8px 12px;
+  background: var(--fg);
+  color: #fff;
+  border-radius: 8px;
+  transform: translateY(-200%);
 }
-.skip-to-content:focus {
-  transform: translateY(0);
+.skip-to-content:focus { transform: none; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-/* ── Layout helpers ──────────────────────────────────────────────────────── */
+/* ── Shared pieces ───────────────────────────────────────────────────────── */
 .container-page {
   width: 100%;
-  max-width: var(--max-page);
+  max-width: calc(var(--page) + 48px);
   margin-inline: auto;
-  padding-inline: var(--container-px-mobile);
-}
-.container-prose {
-  width: 100%;
-  max-width: var(--max-prose);
-  margin-inline: auto;
-  padding-inline: var(--container-px-mobile);
-}
-.container-narrow {
-  width: 100%;
-  max-width: var(--max-narrow);
-  margin-inline: auto;
-}
-@media (min-width: 640px) {
-  .container-page,
-  .container-prose {
-    padding-inline: var(--container-px-desktop);
-  }
+  padding-inline: 24px;
 }
 
-/* Section spacing */
-.section {
-  margin-top: var(--gap-section-mobile);
+.headline {
+  font-size: 52px;
+  line-height: 56px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
 }
-@media (min-width: 640px) {
-  .section {
-    margin-top: var(--gap-section-desktop);
-  }
+.lead {
+  max-width: var(--text);
+  font-size: 19px;
+  line-height: 30px;
+  color: var(--fg-muted);
 }
+.muted { color: var(--fg-muted); }
 
-/* ── Avatar ──────────────────────────────────────────────────────────────── */
-.avatar {
-  background-color: var(--bg-elevated);
-  background-size: cover;
-  background-position: center;
+/* A link inside or beside text. Links that stand alone (top bar, "Case study →") need no line. */
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--hover);
 }
+.link:hover { text-decoration-color: currentColor; }
 
-/* ── Animations ──────────────────────────────────────────────────────────── */
-@keyframes fadeUp {
-  from { transform: translateY(20px); opacity: 0; }
-  to   { transform: translateY(0);    opacity: 1; }
-}
-@keyframes pulseSoft {
-  0%, 100% { opacity: 1;    transform: scale(1); }
-  50%      { opacity: 0.65; transform: scale(0.92); }
-}
-
-.fade-up {
-  animation: fadeUp 0.7s var(--ease-out-expo) forwards;
-  opacity: 0;
-}
-.fade-up[data-delay="0"] { animation-delay: 0s; }
-.fade-up[data-delay="1"] { animation-delay: 80ms; }
-.fade-up[data-delay="2"] { animation-delay: 160ms; }
-.fade-up[data-delay="3"] { animation-delay: 240ms; }
-
-.reveal-on-scroll {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.6s var(--ease-out-expo),
-              transform 0.6s var(--ease-out-expo);
-}
-.reveal-on-scroll.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Animated underline */
-.animated-underline {
-  position: relative;
+.button,
+.button-small {
   display: inline-block;
+  border-radius: 10px;
+  background: var(--fg);
+  color: #fff;
+  padding: 0 18px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 40px;
+  transition: background-color var(--hover), transform 80ms;
 }
-.animated-underline::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 0;
-  height: 1px;
-  background: currentColor;
-  transition: width var(--duration-normal) var(--ease-out-expo);
-}
-.animated-underline:hover::after,
-.animated-underline:focus-visible::after {
-  width: 100%;
-}
-
-/* Available indicator (breathing pulse) */
-.availability-indicator {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  background: var(--accent);
-  animation: pulseSoft 2.5s ease-in-out infinite;
+.button:hover { background: #33353a; }
+.button.quiet,
+.button-small { background: var(--tint); color: var(--fg); }
+.button.quiet:hover,
+.button-small:hover { background: rgb(16 17 26 / 0.1); }
+.button-small {
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 14px;
+  line-height: 28px;
 }
 
-/* ── Reduced motion ──────────────────────────────────────────────────────── */
+/* Phone screens across the page. One is enough on a phone. */
+.phones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+/* The corner of a phone's screen */
+.phones .shot .window { border-radius: 10cqw; }
+/* One caption for the whole row, and for the single picture on phones */
+.phones + figcaption { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--fg-muted); }
+
+/* The arrow at the end of a link: → goes on inside the site, ↗ leaves it. */
+.arrow { display: inline-block; transition: transform 160ms ease-out; }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.button, .button-small):active { transform: scale(0.97); }
+  a:hover > .arrow { transform: translateX(3px); }
+  a:hover > .arrow.out { transform: translate(2px, -2px); }
+  a:hover > .arrow.up { transform: translateY(-2px); }
+}
+
+@media (max-width: 700px) {
+  body { font-size: 16px; line-height: 26px; }
+  .phones { grid-template-columns: 1fr; }
+  .phones > * + * { display: none; }
+  /* 36px, smaller only on phones too narrow for the home headline to stay on two lines */
+  .headline { font-size: min(36px, (100vw - 48px) / 9); line-height: 1.111; letter-spacing: -0.025em; }
+  .lead { font-size: 17px; line-height: 27px; }
+}
+
+/* A case study grows out of the window that was clicked. Other browsers just load the page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  .reveal-on-scroll {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* ── GitHub heatmap ───────────────────────────────────────────────────────
-   Wraps `react-activity-calendar` (v3.x). The library renders an <svg> with
-   an intrinsic pixel width and expects the parent to allow horizontal
-   overflow on narrow viewports — DO NOT force the svg to 100% width. */
-.github-heatmap-container {
-  width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  color: var(--fg-muted);
-}
-.github-heatmap-container .react-activity-calendar {
-  color: var(--fg-muted);
-}
-.github-heatmap-container .react-activity-calendar text {
-  fill: var(--fg-subtle);
-  font-family: var(--font-mono);
-}
-.github-heatmap-container .react-activity-calendar__footer {
-  color: var(--fg-subtle);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  margin-top: 0.85rem;
-}
-.github-heatmap-container .react-activity-calendar__count {
-  color: var(--fg-muted);
 }
 
 /* ── MDX prose ───────────────────────────────────────────────────────────── */
 .prose {
-  color: var(--fg);
-  font-size: 1rem;
-  line-height: var(--leading-loose);
+  max-width: var(--text);
 }
 .prose h1,
 .prose h2,
@@ -363,14 +238,13 @@ button,
   color: var(--fg);
 }
 .prose a {
-  color: var(--accent);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
   text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in oklab, var(--accent) 50%, transparent);
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
 }
 .prose a:hover {
-  text-decoration-color: var(--accent);
+  text-decoration-color: currentColor;
 }
 .prose strong {
   font-weight: 600;
@@ -392,7 +266,7 @@ button,
   color: var(--fg);
 }
 .prose code {
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 0.92em;
   background: var(--bg-elevated);
   color: var(--fg);
@@ -400,7 +274,7 @@ button,
   border-radius: 4px;
 }
 .prose pre {
-  font-family: var(--font-mono);
+  font-family: var(--font-code);
   font-size: 0.9em;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
@@ -416,7 +290,7 @@ button,
   border-radius: 0;
 }
 .prose blockquote {
-  border-left: 2px solid var(--accent);
+  border-left: 1px solid var(--border);
   padding-left: 1em;
   margin: 1.5em 0;
   font-style: italic;
@@ -435,40 +309,23 @@ button,
 .prose figure {
   margin: 1.5em 0;
 }
+.prose figure img {
+  margin: 0;
+  border-radius: 0;
+}
 .prose figcaption {
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  color: var(--fg-subtle);
-  margin-top: 0.5em;
-  text-align: center;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--fg-muted);
 }
 
-/* Code blocks: Shiki emits light colours inline plus --shiki-dark vars; switch on dark. */
-[data-theme="dark"] .astro-code,
-[data-theme="dark"] .astro-code span {
-  color: var(--shiki-dark) !important;
-  background-color: var(--shiki-dark-bg) !important;
-}
-
-/* ── Print stylesheet (for /resume) ──────────────────────────────────────── */
+/* ── Print (for /resume) ─────────────────────────────────────────────────── */
 @media print {
   :root {
-    --bg:        #ffffff;
-    --fg:        #000000;
-    --fg-muted:  #333333;
-    --fg-subtle: #666666;
-    --border:    #cccccc;
-    --accent:    #2a4d0d;
+    --bg:       #ffffff;
+    --fg:       #000000;
+    --fg-muted: #333333;
+    --border:   #cccccc;
   }
-  body { background: white !important; color: black !important; }
-  nav, .no-print, .ws-cmd, [data-print-hide] { display: none !important; }
-  a { color: black !important; text-decoration: none !important; }
-  a[href^="http"]::after,
-  a[href^="mailto"]::after {
-    content: " (" attr(href) ")";
-    font-size: 0.85em;
-    color: #555;
-  }
-  .resume-section { page-break-inside: avoid; }
-  .resume-entry { page-break-inside: avoid; }
+  nav, .no-print, [data-print-hide], .skip-to-content { display: none !important; }
 }
