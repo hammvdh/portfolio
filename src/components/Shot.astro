@@ -14,23 +14,37 @@ interface Props {
   still?: { src: string; width: number; height: number };
   /** Its own picture for phones, made for that size and never an automatic crop */
   phoneStill?: { src: string; width: number; height: number };
-  /** A muted loop played over the still. It begins at `startAt`, the moment the still shows. */
+  /** A muted loop played over the still. It begins at `startAt`, the moment the still shows.
+      With a `phoneStill`, phones need a `phoneLoop` too, or they keep their still. */
   loop?: { src: string; startAt?: number };
+  /** The loop over the `phoneStill`. Only the one for the width of the screen is downloaded. */
+  phoneLoop?: { src: string; startAt?: number };
+  /** One of the page's three columns wide, for a phone screen beside text */
+  narrow?: boolean;
   /** For pictures at the top of the page */
   eager?: boolean;
   /** The same name on two pages lets the window grow from one into the other */
   transition?: string;
 }
-const { id, alt = '', caption, ratio, still, phoneStill, loop, eager = false, transition } = Astro.props;
+const { id, alt = '', caption, ratio, still, phoneStill, loop, phoneLoop, narrow = false, eager = false, transition } = Astro.props;
 if (!still && import.meta.env.PROD) {
   throw new Error(`Picture ${id} on ${Astro.url.pathname} is missing: give its <Shot> a "still". Caption: ${caption ?? 'none'}`);
 }
+// Which loop belongs to which width. A still for every width has a loop for every width.
+const videos = [
+  loop && { ...loop, width: phoneStill ? 'wide' : undefined },
+  phoneStill && phoneLoop && { ...phoneLoop, width: 'phone' },
+].filter((video) => !!video);
+const onPhones = videos.some(({ width }) => width !== 'wide');
+// Height over width of the stills
+const shape = ({ width, height }: { width: number; height: number }) => height / width;
+const shapes = still && `--shape: ${shape(still)}; --phone-shape: ${shape(phoneStill ?? still)}`;
 const transitionName = transition ? `view-transition-name: ${transition}` : undefined;
 ---
 
-<figure class="shot" data-loop={still && loop ? '' : undefined}>
+<figure class:list={['shot', { narrow, 'loops-on-phones': onPhones }]} data-loop={still && videos.length ? '' : undefined}>
   {still ? (
-    <div class="frame window" style={transitionName}>
+    <div class="frame window" style={[shapes, transitionName].filter(Boolean).join('; ') || undefined}>
       <picture>
         {phoneStill && <source media="(max-width: 700px)" srcset={phoneStill.src} width={phoneStill.width} height={phoneStill.height} />}
         <img
@@ -43,9 +57,9 @@ const transitionName = transition ? `view-transition-name: ${transition}` : unde
           decoding="async"
         />
       </picture>
-      {loop && (
-        <video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" src={loop.src} data-start={loop.startAt ?? 0}></video>
-      )}
+      {videos.map(({ src, startAt = 0, width }) => (
+        <video class={width} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" src={src} data-start={startAt}></video>
+      ))}
     </div>
   ) : (
     <div
@@ -55,12 +69,13 @@ const transitionName = transition ? `view-transition-name: ${transition}` : unde
       aria-label={`Picture ${id}, not filmed yet`}
     >{id}</div>
   )}
-  {loop && <div class="pause"><Pause /></div>}
+  {still && videos.length > 0 && <div class="pause"><Pause onPhones={onPhones} /></div>}
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
 
 <style>
   .shot { position: relative; container-type: inline-size; }
+  .narrow { max-width: 357px; }
 
   .frame {
     position: relative;
@@ -74,6 +89,10 @@ const transitionName = transition ? `view-transition-name: ${transition}` : unde
   video { display: block; width: 100%; height: auto; }
   video { position: absolute; inset: 0; height: 100%; opacity: 0; }
   video.playing { opacity: 1; }
+  /* Whole pixels, for every still: browsers round half a pixel one way for a picture and the other way
+     for a video, and a loop below would jump when it starts. */
+  img { height: round(100cqw * var(--shape), 1px); }
+  video.phone { display: none; }
 
   .empty {
     display: grid;
@@ -92,12 +111,16 @@ const transitionName = transition ? `view-transition-name: ${transition}` : unde
   /* Under the right corner of the picture, on the caption's line, taking no room of its own. */
   .pause { position: absolute; right: -8px; margin-top: 6px; line-height: 0; }
 
+  .narrow .frame { border-radius: 12px; }
+
   @media (max-width: 700px) {
     .frame { border-radius: 12px; }
     .empty { aspect-ratio: var(--ratio, 4 / 5); }
-    /* Loops are desktop windows. Phones get the still made for them. */
-    video { display: none; }
-    [data-loop] figcaption { padding-right: 0; }
+    img { height: round(100cqw * var(--phone-shape), 1px); }
+    /* The loop of a desktop window. Phones get the one made for them, or only their still. */
+    video.wide { display: none; }
+    video.phone { display: block; }
+    [data-loop]:not(.loops-on-phones) figcaption { padding-right: 0; }
   }
 </style>
 

@@ -1,5 +1,5 @@
 // Product loops: muted, only while on screen, one at a time. Every loop has a pause button.
-// A frame with several recordings plays the one its buttons choose.
+// A frame with several recordings plays the one its buttons choose, or the one for the width of the screen.
 // With reduced motion nothing starts by itself: the still stays, and the button can play it.
 
 export {}; // a module, so its names stay its own
@@ -24,9 +24,12 @@ const loops: Loop[] = [...document.querySelectorAll<HTMLElement>('[data-loop]')]
   paused: reducedMotion.matches,
 }));
 
+/** CSS hides a recording that is not for this width. It must not play, and so is never downloaded. */
+const displayed = (video: HTMLVideoElement) => video.getClientRects().length > 0;
+
 function chosen({ root, videos }: Loop) {
   const id = root.querySelector<HTMLInputElement>('input:checked')?.value;
-  return (id && root.querySelector<HTMLVideoElement>(`[data-view='${id}'] video`)) || videos[0];
+  return (id && root.querySelector<HTMLVideoElement>(`[data-view='${id}'] video`)) || videos.find(displayed);
 }
 
 function update() {
@@ -50,12 +53,13 @@ function update() {
   }
 }
 
+const ratios = new Map<Element, number>();
 const observer = new IntersectionObserver(
   (entries) => {
-    for (const entry of entries) {
-      const loop = loops.find(({ videos }) => videos[0] === entry.target);
-      if (loop) loop.visible = entry.intersectionRatio;
-    }
+    for (const entry of entries) ratios.set(entry.target, entry.intersectionRatio);
+    // The videos of one frame lie on each other. One hidden at this width is never on screen,
+    // and when the width changes, its place is taken by the other.
+    for (const loop of loops) loop.visible = Math.max(...loop.videos.map((video) => ratios.get(video) ?? 0));
     update();
   },
   { threshold: [0, 0.25, 0.5, 0.75, 1] }
@@ -71,7 +75,7 @@ for (const loop of loops) {
   // Another recording was chosen: it begins at its still too.
   root.addEventListener('change', () => {
     const video = chosen(loop);
-    if (video.readyState > 0) video.currentTime = Number(video.dataset.start);
+    if (video && video.readyState > 0) video.currentTime = Number(video.dataset.start);
     update();
   });
   button.addEventListener('click', () => {
@@ -79,9 +83,7 @@ for (const loop of loops) {
     update();
   });
   button.hidden = false;
-  // The videos of one frame lie on each other, so the first one speaks for all.
-  // A loop hidden on phones is never on screen, so it is never downloaded there either.
-  observer.observe(videos[0]);
+  for (const video of videos) observer.observe(video);
 }
 
 reducedMotion.addEventListener('change', () => {

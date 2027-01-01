@@ -57,9 +57,10 @@ public/
 
 ## Adding a filmed picture
 
-Give its `<Shot>` a `still` (and a 4:5 `phoneStill`), plus a `loop` if it moves. `startAt` is
-the second of the loop that the still shows. Until there is a `still`, `astro dev` shows a grey slot
-with its ID, and a build stops with an error that names the missing picture.
+Give its `<Shot>` a `still` (and a 4:5 `phoneStill`), plus a `loop` if it moves. A `phoneStill` can
+have its own `phoneLoop`; without one, phones keep the still. `startAt` is the second of the loop
+that the still shows. Until there is a `still`, `astro dev` shows a grey slot with its ID, and a
+build stops with an error that names the missing picture.
 
 ## Deployment
 

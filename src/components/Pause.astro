@@ -1,11 +1,17 @@
 ---
 // Pause and play for a recording. scripts/loops.ts shows it and gives it its name.
+interface Props {
+  /** For a recording that plays on phones too */
+  onPhones?: boolean;
+}
+const { onPhones = false } = Astro.props;
 ---
 
-<button type="button" data-toggle hidden></button>
+<button type="button" class:list={{ 'on-phones': onPhones }} data-toggle hidden></button>
 
 <style>
   button {
+    position: relative;
     width: 32px;
     height: 32px;
     border-radius: 10px;
@@ -25,8 +31,10 @@
     background: currentColor;
     clip-path: polygon(0 0, 100% 50%, 0 100%);
   }
-  /* Phones get stills */
   @media (max-width: 700px) {
-    button { display: none; }
+    /* Most recordings are desktop windows, and phones get stills */
+    button:not(.on-phones) { display: none; }
+    /* 44 px touch target, same look */
+    button::after { content: ''; position: absolute; inset: -6px; }
   }
 </style>

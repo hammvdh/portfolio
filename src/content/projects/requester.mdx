@@ -18,8 +18,8 @@ order: 2
 
 import Part from '../../components/Part.astro';
 import Shot from '../../components/Shot.astro';
-import request from '../../assets/work/requester-request.webp';
-import requestPhone from '../../assets/work/requester-request-phone.webp';
+import request from '../../assets/work/requester-approve-start.webp';
+import requestPhone from '../../assets/work/requester-approve-phone-start.webp';
 import guest from '../../assets/work/requester-guest.webp';
 import guestPhone from '../../assets/work/requester-guest-phone.webp';
 import assistants from '../../assets/work/requester-assistants.webp';
@@ -31,7 +31,17 @@ import builderPhone from '../../assets/work/requester-builder-phone.webp';
 import oldEmail from '../../assets/work/requester-email-old-phone.webp';
 import email from '../../assets/work/requester-email-phone.webp';
 
-<Shot id="R1" still={request} phoneStill={requestPhone} eager alt="A request in Requester: two monitors for a new designer, $640, with buttons to approve, reject or ask for changes." caption="A $640 request for two monitors, waiting for an approver." transition="win-requester" />
+<Shot
+  id="R1"
+  alt="The request “Two 27-inch monitors for the dispatch desk” in Requester, $640, waiting for approval. In the recording the approver presses Approve, and the request turns to Approved."
+  caption="An approver reads a $640 request for two monitors and approves it."
+  still={request}
+  phoneStill={requestPhone}
+  loop={{ src: '/video/requester-approve.mp4' }}
+  phoneLoop={{ src: '/video/requester-approve-phone.mp4' }}
+  transition="win-requester"
+  eager
+/>
 
 <Part title="The problem">
 
