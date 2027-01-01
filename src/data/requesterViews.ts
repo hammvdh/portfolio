@@ -2,7 +2,8 @@
 import type { ImageMetadata } from 'astro';
 import email from '../assets/work/requester-email.webp';
 import emailPhone from '../assets/work/requester-email-phone.webp';
-import request from '../assets/work/requester-request.webp';
+// The first picture of the case study's loop, so the window that grows into it does not change.
+import request from '../assets/work/requester-approve-start.webp';
 import requestPhone from '../assets/work/requester-request-phone.webp';
 import requests from '../assets/work/requester-requests.webp';
 import requestsPhone from '../assets/work/requester-requests-phone.webp';
@@ -23,7 +24,7 @@ export const requesterViews: View[] = [
   {
     id: 'request',
     label: 'Request',
-    alt: 'A request in Requester: two monitors for a new designer, $640, with its answers filled in and buttons to approve, reject or ask for changes.',
+    alt: 'A request in Requester for two 27-inch monitors, $640, with its answers filled in and buttons to approve, reject or ask for changes.',
     still: request,
     phoneStill: requestPhone,
   },
