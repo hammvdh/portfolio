@@ -20,14 +20,14 @@ import Part from '../../components/Part.astro';
 import Shot from '../../components/Shot.astro';
 import request from '../../assets/work/requester-approve-start.webp';
 import requestPhone from '../../assets/work/requester-approve-phone-start.webp';
-import guest from '../../assets/work/requester-guest.webp';
-import guestPhone from '../../assets/work/requester-guest-phone.webp';
+import guest from '../../assets/work/requester-guest-start.webp';
+import guestPhone from '../../assets/work/requester-guest-phone-start.webp';
 import assistants from '../../assets/work/requester-assistants.webp';
 import assistantsPhone from '../../assets/work/requester-assistants-phone.webp';
 import pricing from '../../assets/work/requester-pricing.webp';
 import pricingPhone from '../../assets/work/requester-pricing-phone.webp';
-import builder from '../../assets/work/requester-builder.webp';
-import builderPhone from '../../assets/work/requester-builder-phone.webp';
+import builder from '../../assets/work/requester-branch-start.webp';
+import builderPhone from '../../assets/work/requester-branch-phone-start.webp';
 import oldEmail from '../../assets/work/requester-email-old-phone.webp';
 import email from '../../assets/work/requester-email-phone.webp';
 
@@ -59,7 +59,15 @@ The email shows the amount and the main answers, with buttons to approve or reje
 
 That link is a key, so I kept it narrow. The button opens a page that shows the files, and you confirm there. The link works once, expires after 7 days, and stops working if you are no longer allowed to decide. If a workspace requires two-factor sign-in, its members must sign in. The cost: the link acts as you, so the email is not safe to forward.
 
-<Shot id="R2" still={guest} phoneStill={guestPhone} alt="The page a guest approver sees: a contract check for $3,600, its answers, Approve chosen, and a button to confirm." caption="What a guest sees after pressing Approve in the email. No sign-in." />
+<Shot
+  id="R2"
+  alt="The approval email for “Two 27-inch monitors for the dispatch desk”, $640, with buttons to approve or reject. In the recording a guest presses Approve, confirms on the page that opens, and reads “You approved this request”."
+  caption="A guest opens the link from the email and approves. No sign-in."
+  still={guest}
+  phoneStill={guestPhone}
+  loop={{ src: '/video/requester-guest.mp4' }}
+  phoneLoop={{ src: '/video/requester-guest-phone.mp4' }}
+/>
 
 </Part>
 
@@ -93,7 +101,15 @@ The cost: the bill no longer grows with the number of people asking, so plans ha
 
 It used to run sideways. I turned it to run top to bottom, so big workflows stay readable, with branches side by side.
 
-<Shot id="R3" still={builder} phoneStill={builderPhone} alt="The workflow builder. A menu of steps is open on the path for amounts over $5,000." caption="The menu for adding a step, open on the path for amounts over $5,000." />
+<Shot
+  id="R3"
+  alt="The workflow builder, with one path for amounts over $5,000 and one for the rest. In the recording the menu of steps opens on the path over $5,000, and an approval by the manager is added before the COO’s."
+  caption="Adding a step for large amounts."
+  still={builder}
+  phoneStill={builderPhone}
+  loop={{ src: '/video/requester-branch.mp4' }}
+  phoneLoop={{ src: '/video/requester-branch-phone.mp4' }}
+/>
 
 ### The approval email
 
